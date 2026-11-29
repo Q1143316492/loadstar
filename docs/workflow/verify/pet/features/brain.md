@@ -42,7 +42,7 @@ Preconditions:
 - **取证。** 速问一屏、卡片一屏各抓一份；同时把 `<brainPort>/thread` 的响应存下来作为服务端事实。
 
 
-- **快照接口。** `snap` 读的是渲染页的 `window.petSnapshot()`，不是 DOM 转储。字段：`state` / `img` / `unread` / `bubble{visible,text,tone,timer}` / `chat{open,settingsOpen,banner,path,pathTitle,messages[]}` / `statusText` / `turn{active,phase,queued}` / `brain` / `workspace` / `settings` / `input{value,quick,disabled,focus}` / `window` / `pet`。DOM 结构变了不影响它；接口缺失时 `snap` 会直接报错。
+- **快照接口。** `snap` 读的是渲染页的 `window.petSnapshot()`，不是 DOM 转储。字段：`state` / `img` / `unread` / `bubble{visible,text,tone,timer}` / `chat{open,settingsOpen,banner,path,pathTitle,messages[{from,text,queued,live,more,expanded}]}` / `statusText` / `turn{active,phase,queued}` / `brain` / `workspace` / `settings` / `input{value,quick,disabled,focus}` / `window` / `pet`。DOM 结构变了不影响它；接口缺失时 `snap` 会直接报错。
 
 ## Gotchas
 

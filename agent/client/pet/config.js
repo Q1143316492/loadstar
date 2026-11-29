@@ -41,9 +41,13 @@ function textOr(value, fallback) {
 }
 
 // 气泡的自动收起秒数允许 0（0 = 不自动收），所以不能用只认正数的 positiveNumber。
+// 上限 3600 在这里一次定死：设置面板、IPC 与 index.html 的输入框都从它取，
+// 不再各写一份；直接改配置文件写进 99999 也会被夹回默认值。
+const AUTO_HIDE_MAX_SECONDS = 3600;
+
 function secondsOr(value, fallback) {
   const n = Number(value);
-  return Number.isFinite(n) && n >= 0 ? n : fallback;
+  return Number.isFinite(n) && n >= 0 && n <= AUTO_HIDE_MAX_SECONDS ? n : fallback;
 }
 
 // 纯函数：把原始 JSON 解析成填好默认值的配置，顺便报告多余的键。
@@ -161,4 +165,4 @@ function readPort(filePath) {
   return DEFAULTS.port;
 }
 
-module.exports = { DEFAULTS, createConfigLoader, readPort, resolveConfig };
+module.exports = { AUTO_HIDE_MAX_SECONDS, DEFAULTS, createConfigLoader, readPort, resolveConfig };

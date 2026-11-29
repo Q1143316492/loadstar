@@ -6,7 +6,7 @@
   "main": "main.js",
   "scripts": {
     "start": "node bin/start.js",
-    "test": "node test/smoke.test.js && node test/bubble.test.js",
+    "test": "node test/smoke.test.js && node test/bubble.test.js && node test/sentence.test.js && node test/labels.test.js",
     "start:detached": "node bin/start.js --detach"
   },
   "devDependencies": {

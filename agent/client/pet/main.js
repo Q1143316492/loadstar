@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const { createState } = require('./state');
 const { createServer } = require('./server');
 const { loadRules } = require('./classify');
-const { createConfigLoader } = require('./config');
+const { AUTO_HIDE_MAX_SECONDS, createConfigLoader } = require('./config');
 const { createLogger, cleanupOldLogs } = require('./storage');
 const { BrainClient } = require('./brain-client');
 
@@ -308,12 +308,12 @@ ipcMain.on('brain-status', (e) => {
 // ---------- 设置 ----------
 // 只改气泡这一节，其余键原样保留；写回后配置热读会在 1 秒内生效。
 
-ipcMain.handle('settings-get', () => ({ bubble: getConfig().bubble }));
+ipcMain.handle('settings-get', () => ({ bubble: getConfig().bubble, maxSeconds: AUTO_HIDE_MAX_SECONDS }));
 
 ipcMain.handle('settings-save-bubble', (_e, patch) => {
   const seconds = Number(patch && patch.autoHideSeconds);
-  if (!Number.isFinite(seconds) || seconds < 0 || seconds > 3600) {
-    throw new Error('自动收起秒数必须在 0 到 3600 之间');
+  if (!Number.isFinite(seconds) || seconds < 0 || seconds > AUTO_HIDE_MAX_SECONDS) {
+    throw new Error(`自动收起秒数必须在 0 到 ${AUTO_HIDE_MAX_SECONDS} 之间`);
   }
   const raw = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8').replace(/^﻿/, ''));
   raw.bubble = { ...(raw.bubble && typeof raw.bubble === 'object' ? raw.bubble : {}), autoHideSeconds: Math.round(seconds) };

@@ -98,7 +98,7 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, {"ok": True})
             return
         if self.path == "/reset":
-            self.loop.call_soon(self.brain.reset)
+            self.loop.submit(self.brain.reset())
             self._json(200, {"ok": True})
             return
         if self.path == "/quit":

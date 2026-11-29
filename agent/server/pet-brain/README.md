@@ -35,7 +35,9 @@ agent/server/wo-agent/.venv/Scripts/python.exe agent/server/pet-brain/server.py 
 | `POST /reset` | 开新对话 |
 | `POST /quit` | 关服务 |
 
-流事件：`status`（`thinking` / `tool`）、`sentence`、`done`（`stop` / `limit` / `aborted`）、`error`。
+流事件：`status`（`thinking` / `tool`）、`sentence`、`done`（`reason` 取 `stop` / `limit` / `aborted`，另带本轮 `sentences` 总数）、`error`。
+
+切句规则与渲染页的 `renderer/sentence.js` 是同一套，两端跑 `tests/sentence-cases.json` 的同一张用例表。
 
 ## 文件
 

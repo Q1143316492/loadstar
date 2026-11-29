@@ -9,7 +9,7 @@ if (sizeParam && Number(sizeParam) > 0) {
 
 const pet = document.getElementById('pet');
 const petImg = document.getElementById('pet-img');
-const bubble = document.getElementById('bubble');
+const bubbleElement = document.getElementById('bubble');
 const bubbleText = document.getElementById('bubble-text');
 
 const chat = document.getElementById('chat');
@@ -50,28 +50,27 @@ const view = {
   quickOpen: false,
   brain: { state: 'starting', reason: '' },
   turn: { active: false, phase: '', tool: '', text: '', expanded: false, question: '' },
-  queue: [],        // 待发（本地）
   messages: [],     // {from:'user'|'pet'|'activity', text, ts, quick?, queued?, expanded?}
   workspace: '',    // 页眉显示的路径
-  settings: { bubble: { autoHideSeconds: 10 } },
+  settings: { bubble: { autoHideSeconds: 10 }, maxSeconds: 3600 },
   settingsOpen: false
 };
 
 // 气泡是瞬时的：事件推动它出现，时间或手势把它收回去。
 // 常驻的是对话卡，不是气泡——气泡只是「宠物刚说了句话」的那一下。
-const bubbleState = { text: '', status: false, timer: null };
+// 规则、计时、到期全在 BubbleRules 里；这里只负责在它说「变了」之后重绘。
+const bubble = window.BubbleRules.createBubble({
+  getConfig: () => view.settings.bubble,
+  schedule: (fn, ms) => setTimeout(fn, ms),
+  cancel: (handle) => clearTimeout(handle),
+  onChange: () => renderBubble()
+});
 
 // 主动消息按 id 去重：状态每次广播都会带上最近几条，窗口只显示没见过的。
 let lastNoticeId = 0;
 let noticeBaselineSet = false;
 
-function sessionLabel(n) {
-  if (n.title) return n.title;
-  const parts = String(n.cwd || '').split(/[\\/]/).filter(Boolean);
-  const dir = parts[parts.length - 1];
-  const short = String(n.session || '').slice(0, 8);
-  return dir ? `${dir} · ${short}` : short;
-}
+const sessionLabel = window.Labels.sessionLabel;
 
 if (window.petAPI.initialState === 'working') {
   view.detail = { state: 'working', tool: 'Read', reads: 12, consecutiveLimit: 25 };
@@ -87,23 +86,7 @@ function pushMessage(m) {
   if (view.messages.length > MAX_MESSAGES) view.messages.splice(0, view.messages.length - MAX_MESSAGES);
 }
 
-function statusText(v) {
-  const d = v.detail;
-  if (!d || !d.state) return '';
-  const others = Math.max(0, (v.sessions || 0) - 1);
-  if (d.state === 'alert') {
-    const parts = [`连续 ${d.reads} 次读未写`];
-    if (v.alerts > 1) parts.push(`另 ${v.alerts - 1} 个预警`);
-    if (others > 0) parts.push(`共 ${v.sessions} 会话`);
-    return parts.join(' · ');
-  }
-  if (d.state === 'working') {
-    const cap = d.consecutiveLimit;
-    const head = d.tool ? `${d.tool} · ${d.reads}/${cap}` : `${d.reads}/${cap}`;
-    return others > 0 ? `${head} · ${v.sessions} 会话` : head;
-  }
-  return '';
-}
+const statusText = window.Labels.statusText;
 
 function clockOf(ts) {
   const d = new Date(ts || Date.now());
@@ -174,44 +157,29 @@ function renderMessages() {
 // ---------- 渲染：气泡与胶囊 ----------
 
 /**
- * 让气泡回应一个事件。规则在 bubble.js 里：事件 + 配置 → 下一个气泡状态。
- * 这里只负责两件它不该知道的事——清旧表、起新表、画出来。
+ * 让气泡回应一个事件。规则、计时、到期都在 BubbleRules 里；
+ * 这里只把事件转给它，重绘由它的 onChange 回调触发。
  *
  * 事件类型：thinking / tool / sentence（跟着轮次，不计时）、
  *          finished / external / error（出现后按配置秒数收起）。
  */
 function showBubble(event) {
-  const next = window.BubbleRules.bubbleFor(event, view.settings.bubble);
-  clearTimeout(bubbleState.timer);
-  bubbleState.timer = null;
-  if (!next) {
-    bubbleState.text = '';
-    renderBubble();
-    return;
-  }
-  bubbleState.text = next.text;
-  bubbleState.status = next.tone === 'status';
-  renderBubble();
-  if (next.expiresInMs !== null) {
-    bubbleState.timer = setTimeout(hideBubble, next.expiresInMs);
-  }
+  bubble.tell(event);
 }
 
 function hideBubble() {
-  clearTimeout(bubbleState.timer);
-  bubbleState.text = '';
-  bubbleState.timer = null;
-  renderBubble();
+  bubble.dismiss();
 }
 
 function renderBubble() {
-  if (view.chatOpen || !bubbleState.text) {
-    bubble.classList.add('hidden');
+  const state = bubble.view();
+  if (view.chatOpen || !state.visible) {
+    bubbleElement.classList.add('hidden');
     return;
   }
-  bubbleText.textContent = bubbleState.text;
-  bubble.classList.toggle('status', bubbleState.status);
-  bubble.classList.remove('hidden');
+  bubbleText.textContent = state.text;
+  bubbleElement.classList.toggle('status', state.tone === 'status');
+  bubbleElement.classList.remove('hidden');
 }
 
 function renderCapsule() {
@@ -237,11 +205,7 @@ function renderChrome() {
   quickInput.placeholder = brainReady() ? '问一句…' : '大脑离线';
 }
 
-function shortPath(p) {
-  const parts = String(p).replace(/\\/g, '/').split('/').filter(Boolean);
-  if (parts.length <= 2) return parts.join('/');
-  return `…/${parts.slice(-2).join('/')}`;
-}
+const shortPath = window.Labels.shortPath;
 
 function render() {
   pet.dataset.state = view.state;
@@ -304,7 +268,7 @@ function onBrainEvent(event) {
     return;
   }
   if (event.type === 'done') {
-    finishTurn(event.reason);
+    finishTurn(event.reason, event.sentences);
     return;
   }
   if (event.type === 'error') {
@@ -318,18 +282,23 @@ function onBrainEvent(event) {
 // 停：取消当前轮，并丢掉还没发出去的待发。
 function stopTurn() {
   window.petAPI.brainCancel();
-  view.queue = [];
+  // 待发就是消息上的 queued 标记；主进程会丢掉它自己的队列。
   view.messages = view.messages.filter((m) => !m.queued);
   renderMessages();
+  renderChrome();
 }
 
-function finishTurn(reason) {
+function finishTurn(reason, sentences) {
   const last = view.messages[view.messages.length - 1];
   let spoken = '';
   if (last && last.live) {
     last.live = false;
-    const count = last.text.split(/(?<=[。！？；!?;\n])/).filter((s) => s.trim()).length;
-    last.more = count > 3 ? count - 3 : 0;
+    // 折叠用与大脑同一套切句规则（renderer/sentence.js）；大脑在 done 里
+    // 报了这一轮说了几句时优先用它——那是这一轮的真实数字。
+    const total = Number.isFinite(sentences) && sentences > 0
+      ? sentences
+      : window.SentenceRules.splitSentences(last.text).length;
+    last.more = total > 3 ? total - 3 : 0;
     last.expanded = false;
     spoken = last.text;
     if (!last.text && reason === 'aborted') view.messages.pop();
@@ -355,7 +324,7 @@ function loadThread() {
   if (!window.petAPI.brainThread) return;
   window.petAPI.brainThread().then((rows) => {
     if (!Array.isArray(rows) || rows.length === 0) return;
-    if (isRunning() || view.queue.length > 0) return;
+    if (isRunning() || view.messages.some((m) => m.queued)) return;
     view.messages = rows.slice(-20).map((r, i) => ({
       from: r.role === 'user' ? 'user' : 'pet',
       text: r.text,
@@ -426,8 +395,7 @@ function submitTurn(text, { quick = false } = {}) {
   // 正在跑：进待发；否则立刻标为进行中。
   const running = isRunning() || view.messages.some((m) => m.queued);
   pushMessage({ from: 'user', text: trimmed, ts: Date.now(), quick, queued: running });
-  if (running) view.queue.push(trimmed);
-  else view.turn = { active: true, phase: 'thinking', tool: '', text: '', expanded: false, question: trimmed };
+  if (!running) view.turn = { active: true, phase: 'thinking', tool: '', text: '', expanded: false, question: trimmed };
   window.petAPI.brainSend(trimmed);
   renderMessages();
   if (!running) showBubble({ type: 'thinking', text: '在想…' });
@@ -439,7 +407,6 @@ function submitTurn(text, { quick = false } = {}) {
 function clearChat() {
   window.petAPI.brainReset();
   view.messages = [];
-  view.queue = [];
   view.turn = { active: false, phase: '', tool: '', text: '', expanded: false, question: '' };
   view.unread = false;
   renderMessages();
@@ -460,6 +427,8 @@ async function openSettings() {
     if (!view.chatOpen) return;
     if (current && current.bubble) {
       view.settings.bubble = current.bubble;
+      view.settings.maxSeconds = current.maxSeconds || view.settings.maxSeconds;
+      settingAutoHide.max = String(view.settings.maxSeconds);
       settingAutoHide.value = String(current.bubble.autoHideSeconds);
     }
   } catch {
@@ -475,8 +444,9 @@ function closeSettings() {
 
 async function saveSettings() {
   const seconds = Number(settingAutoHide.value);
-  if (!Number.isFinite(seconds) || seconds < 0) {
-    settingsStatus.textContent = '请填 0 到 3600 之间的秒数';
+  const max = view.settings.maxSeconds;
+  if (!Number.isFinite(seconds) || seconds < 0 || seconds > max) {
+    settingsStatus.textContent = `请填 0 到 ${max} 之间的秒数`;
     settingsStatus.style.color = '#f0a19e';
     return;
   }
@@ -499,8 +469,8 @@ capsule.addEventListener('click', (e) => {
   if (e.target.closest('#chat-open')) setChat(true);
   else if (e.target.closest('#chat-ask')) openQuick();
 });
-bubble.addEventListener('click', () => {
-  if (!bubble.classList.contains('status')) setChat(true);
+bubbleElement.addEventListener('click', () => {
+  if (!bubbleElement.classList.contains('status')) setChat(true);
 });
 chatAskBtn.addEventListener('click', (e) => { e.stopPropagation(); openQuick(); });
 chatCollapseBtn.addEventListener('click', () => setChat(false));
@@ -594,14 +564,18 @@ window.petAPI.onBrainReset(() => {
 
 // 点窗口里宠物、胶囊、气泡、对话卡以外的空白处：气泡立刻收起。
 document.addEventListener('click', (e) => {
-  if (bubble.classList.contains('hidden')) return;
+  if (bubbleElement.classList.contains('hidden')) return;
   if (e.target.closest('#bubble, #capsule, #quick-box, #chat, #pet')) return;
   hideBubble();
 });
 
 // 气泡的自动收起秒数从配置里读一次；在设置面板里改完会再更新。
 window.petAPI.settingsGet()
-  .then((current) => { if (current && current.bubble) view.settings.bubble = current.bubble; })
+  .then((current) => {
+    if (!current || !current.bubble) return;
+    view.settings.bubble = current.bubble;
+    if (current.maxSeconds) view.settings.maxSeconds = current.maxSeconds;
+  })
   .catch(() => {});
 
 window.petAPI.requestState();
@@ -626,10 +600,10 @@ window.petSnapshot = () => {
     img: (petImg.src.split('/').pop() || ''),
     unread: view.unread === true,
     bubble: {
-      visible: !bubble.classList.contains('hidden'),
-      text: bubbleState.text,
-      tone: bubbleState.status ? 'status' : 'normal',
-      timer: bubbleState.timer !== null
+      visible: bubble.view().visible,
+      text: bubble.view().text,
+      tone: bubble.view().tone,
+      timer: bubble.view().timer
     },
     chat: {
       open: view.chatOpen,
@@ -641,7 +615,10 @@ window.petSnapshot = () => {
         from: m.from,
         text: m.text,
         queued: m.queued === true,
-        live: m.live === true
+        live: m.live === true,
+        // 折叠还剩几句：非 0 时卡片上有「展开（还有 N 句）」。
+        more: m.more || 0,
+        expanded: m.expanded === true
       }))
     },
     // Claude Code 的状态文字现在只在气泡里短暂出现；这里是它的当前值。

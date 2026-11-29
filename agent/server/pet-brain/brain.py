@@ -34,6 +34,8 @@ MAX_TOOL_CALLS = 20
 TURN_WALL_CLOCK_S = 90.0
 
 # 一句说完的标点；句子最长到这里就强制切断。
+# 与渲染页的 renderer/sentence.js 是同一套规则，两端跑
+# tests/sentence-cases.json 的同一张用例表；改规则先改那里。
 SENTENCE_ENDERS = "。！？；!?;\n"
 MAX_SENTENCE_CHARS = 80
 
@@ -70,13 +72,10 @@ class SentenceBuffer:
         return [rest] if rest else []
 
     def _next_cut(self) -> int:
+        # 句号 `.` 故意不在 SENTENCE_ENDERS 里：它会撞上小数、版本号、e.g.。
         for index, char in enumerate(self._buf):
-            if char not in SENTENCE_ENDERS:
-                continue
-            # 小数、版本号里的点不是句末。
-            if char == "." and index > 0 and self._buf[index - 1].isdigit():
-                continue
-            return index + 1
+            if char in SENTENCE_ENDERS:
+                return index + 1
         if len(self._buf) >= MAX_SENTENCE_CHARS:
             return MAX_SENTENCE_CHARS
         return 0
@@ -191,7 +190,6 @@ class Brain:
         self._lock = asyncio.Lock()
         self._cancel_requested = False
         self._abort_reason: str | None = None
-        self._turn_calls = 0
         self._build()
 
     # ---------- 组装 ----------
@@ -280,7 +278,13 @@ class Brain:
                     deadline.cancel()
                 for sentence in self._buffer.flush():
                     emit("sentence", {"text": sentence, "index": self._next_index()})
-                emit("done", {"reason": self._done_reason(), "usage": self._usage()})
+                emit("done", {
+                    "reason": self._done_reason(),
+                    "usage": self._usage(),
+                    # 本轮一共说了几句。渲染页按它折叠，不必自己再数一遍——
+                    # 两边数句规则万一不同步，也不会再出现「展开」永不出现。
+                    "sentences": self._sentence_index,
+                })
                 self._emit = None
                 self._save()
 
@@ -292,7 +296,6 @@ class Brain:
     def _reset_turn_state(self) -> None:
         self._buffer = SentenceBuffer()
         self._sentence_index = 0
-        self._turn_calls = 0
         self._cancel_requested = False
         self._abort_reason = None
 
@@ -356,13 +359,16 @@ class Brain:
         if self._agent is not None:
             self._agent.cancel("user")
 
-    def reset(self) -> str:
+    async def reset(self) -> str:
+        # 先同步取消当前轮（下一次 await 就会停），再等锁——run_turn 的收尾
+        # 落盘跑完才换 session，否则它会把新会话当成那一轮的结果存下去。
         self.request_cancel()
-        self._session = Session()
-        # 新 Session 要重新绑到 agent 上；agent 的 session 只读，重造一个。
-        self._build()
-        self._save()
-        return self._session.id
+        async with self._lock:
+            self._session = Session()
+            # 新 Session 要重新绑到 agent 上；agent 的 session 只读，重造一个。
+            self._build()
+            self._save()
+            return self._session.id
 
     def thread_messages(self) -> list[dict]:
         """回放给人看的历史：只取用户与助手消息，跳过工具与分片。"""

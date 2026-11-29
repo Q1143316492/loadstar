@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import sys
 from pathlib import Path
 
@@ -247,10 +248,54 @@ def test_reset_starts_a_fresh_thread(tmp_path):
     asyncio.run(brain.run_turn(TurnRequest(text="旧线程的问题"), lambda *_: None))
     old_id = brain.session.id
 
-    new_id = brain.reset()
+    new_id = asyncio.run(brain.reset())
     assert new_id != old_id
     assert brain.thread_messages() == []
 
     events: list[tuple[str, dict]] = []
     asyncio.run(brain.run_turn(TurnRequest(text="新线程的问题"), lambda n, d: events.append((n, d))))
     assert events[-1][1]["reason"] == "stop"
+
+
+# ---------- 切句：与渲染页读同一张用例表 ----------
+
+
+SHARED_CASES = json.loads(
+    (Path(__file__).resolve().parent / "sentence-cases.json").read_text(encoding="utf-8")
+)["cases"]
+
+
+@pytest.mark.parametrize("case", SHARED_CASES, ids=[c["name"] for c in SHARED_CASES])
+def test_sentence_rules_match_shared_cases(case):
+    """渲染页的 renderer/sentence.js 跑同一张表。两边任何一边改了规则，这里先红。"""
+    buf = SentenceBuffer()
+    out = buf.push(case["text"]) + buf.flush()
+    assert out == case["expect"]
+
+
+def test_done_carries_sentence_total(tmp_path):
+    """done 事件带上本轮一共说了几句，渲染页按它折叠。"""
+    brain, _ = _make_brain(tmp_path, [text_response("第一句。", "第二句。", "第三句。", "第四句。")])
+    events: list[tuple[str, dict]] = []
+    asyncio.run(brain.run_turn(TurnRequest(text="说四句"), lambda name, data: events.append((name, data))))
+    done = [data for name, data in events if name == "done"][-1]
+    assert done["sentences"] == 4
+
+
+def test_reset_waits_for_running_turn(tmp_path):
+    """reset 取同一把锁：回合还在跑时调用，会等它收尾才换 session。"""
+    brain, _ = _make_brain(tmp_path, [text_response("第一句。"), text_response("第二句。")])
+    seen: list[str] = []
+
+    async def scenario():
+        running = asyncio.create_task(
+            brain.run_turn(TurnRequest(text="正在跑的一轮"), lambda n, d: seen.append(n))
+        )
+        await asyncio.sleep(0)          # 让 run_turn 先拿到锁
+        reset_task = asyncio.create_task(brain.reset())
+        await asyncio.gather(running, reset_task)
+        return reset_task.result()
+
+    new_id = asyncio.run(scenario())
+    assert new_id == brain.session.id
+    assert brain.thread_messages() == []
