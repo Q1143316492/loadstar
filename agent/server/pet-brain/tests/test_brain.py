@@ -299,3 +299,56 @@ def test_reset_waits_for_running_turn(tmp_path):
     new_id = asyncio.run(scenario())
     assert new_id == brain.session.id
     assert brain.thread_messages() == []
+
+
+def test_tool_budget_is_per_turn(tmp_path):
+    """工具预算是每轮的：上一轮用完的次数不会吃掉下一轮的。
+
+    回归自 docs/workflow/formal/pet-turn/：CountingTools.calls 曾是 Brain 实例
+    的字段，从不重置，于是「每轮 20 次」实际是整条线程的累计上限。
+    """
+    # 每轮 12 次工具调用，然后一句话收尾。三轮都在 MAX_TOOL_CALLS 之下。
+    per_turn = [tool_response("read", '{"file_path":"a.txt"}')] * 12 + [text_response("说完了。")]
+    brain, _ = _make_brain(tmp_path, per_turn * 3)
+
+    for index in range(1, 4):
+        events: list[tuple[str, dict]] = []
+        asyncio.run(brain.run_turn(TurnRequest(text=f"第 {index} 轮"), lambda n, d: events.append((n, d))))
+        done = [d for n, d in events if n == "done"][-1]
+        tools = [d for n, d in events if n == "status" and d.get("kind") == "tool"]
+        assert done["reason"] == "stop", f"第 {index} 轮只调了 {len(tools)} 次工具，不该判 limit"
+        assert len(tools) == 12, f"第 {index} 轮应当完成全部 12 次工具调用"
+
+
+def test_tool_budget_boundary(tmp_path):
+    """上限的边界：第 20 次放行，第 21 次拒绝。
+
+    换个比较符（> 改成 >=）用户每轮就少一次工具调用，而上面的每轮预算测试
+    （12 次）碰不到边界，照样全绿。
+    """
+    # 一轮里连续要 21 次；第 21 次应当被拒，标签只出现 20 个
+    responses = [tool_response("read", '{"file_path":"a.txt"}')] * (MAX_TOOL_CALLS + 1) + [text_response("好。")]
+    brain, _ = _make_brain(tmp_path, responses)
+    events: list[tuple[str, dict]] = []
+    asyncio.run(brain.run_turn(TurnRequest(text="刚好越过"), lambda n, d: events.append((n, d))))
+
+    labels = [d for n, d in events if n == "status" and d.get("kind") == "tool"]
+    done = [d for n, d in events if n == "done"][-1]
+    assert len(labels) == MAX_TOOL_CALLS, f"上限内应当放行 {MAX_TOOL_CALLS} 次，实际 {len(labels)} 次"
+    assert done["reason"] == "limit"
+
+
+def test_reset_restores_tool_budget(tmp_path):
+    """「新对话」之后预算是满的：reset 换掉的是会话，不该让新会话继承旧预算。"""
+    per_turn = [tool_response("read", '{"file_path":"a.txt"}')] * MAX_TOOL_CALLS + [text_response("用满了。")]
+    brain, _ = _make_brain(tmp_path, per_turn * 2)
+
+    asyncio.run(brain.run_turn(TurnRequest(text="第一轮用满"), lambda *_: None))
+    asyncio.run(brain.reset())
+
+    events: list[tuple[str, dict]] = []
+    asyncio.run(brain.run_turn(TurnRequest(text="新对话"), lambda n, d: events.append((n, d))))
+    done = [d for n, d in events if n == "done"][-1]
+    labels = [d for n, d in events if n == "status" and d.get("kind") == "tool"]
+    assert len(labels) == MAX_TOOL_CALLS
+    assert done["reason"] == "stop"

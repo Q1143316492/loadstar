@@ -294,6 +294,11 @@ class Brain:
         self._context = "\n".join(part for part in (facts, sessions) if part)
 
     def _reset_turn_state(self) -> None:
+        # 工具调用的预算是每轮的。CountingTools.calls 是 Brain 实例上的字段，
+        # 这里不清零，它就成了整条线程的累计上限——聊过几轮之后，一句没调工具
+        # 的话也会被判「太长」。验证在 docs/workflow/formal/pet-turn/。
+        if self._tools is not None:
+            self._tools.calls = 0
         self._buffer = SentenceBuffer()
         self._sentence_index = 0
         self._cancel_requested = False
