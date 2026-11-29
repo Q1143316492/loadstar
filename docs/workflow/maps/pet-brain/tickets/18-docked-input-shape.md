@@ -29,9 +29,9 @@
 
 ## 原型
 
-`agent/client/pet/renderer/prototype-dock.html` —— 一次性页面，模拟桌面背景与窗口边界（虚线框，右上角标尺寸）。底栏「走一遍」自动演示「触发输入 → 在想 → 工具 → 逐句回答 → 点气泡开对话卡」。
+做过一个一次性页面：模拟桌面背景与窗口边界（虚线框，右上角标尺寸），底栏「走一遍」自动演示「触发输入 → 在想 → 工具 → 逐句回答 → 点气泡开对话卡」。选型结束后已删除。
 
-截图：[`../artifacts/dock-*.png`](../artifacts/)。
+图形证据：[`../artifacts/dock-*.png`](../artifacts/)。
 
 ## 已修正的形态（你确认过）
 
@@ -69,7 +69,7 @@
 - 右格 ✎：变成输入框；Enter 发送、Esc 取消。
 - 左格：**先空着**，禁用态（低透明度、不吃点击），title 写「（预留）」。留给下一个桌面动作；三格是对称的前提，两格做不到中间不动。
 
-已落到原型 `renderer/prototype-dock.html`，截图见 [`../artifacts/dock-hover-split.png`](../artifacts/dock-hover-split.png)。实现时按这个形状重写，不搬原型代码。
+已按这个形状落进真代码，截图见 [`../artifacts/dock-hover-split.png`](../artifacts/dock-hover-split.png)。原型本身已删除，没有搬它的代码。
 
 
 
