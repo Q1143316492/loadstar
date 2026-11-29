@@ -16,10 +16,11 @@ const DEFAULTS = {
   },
   logs: { dir: 'logs', keepDays: 7 },
   toggles: { pet: true, systemMessage: true, agentNudge: true },
-  nudge: { text: '', systemMessage: '' }
+  nudge: { text: '', systemMessage: '' },
+  brain: { enabled: true, port: 47910, python: '', workspace: '', brainDir: '', sessions: '' }
 };
 
-const SECTIONS = ['window', 'behavior', 'thresholds', 'logs', 'toggles', 'nudge'];
+const SECTIONS = ['window', 'behavior', 'thresholds', 'logs', 'toggles', 'nudge', 'brain'];
 
 function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -59,6 +60,7 @@ function resolveConfig(raw, { warn = () => {}, source = 'pet.config.json' } = {}
   const logs = isPlainObject(given.logs) ? given.logs : {};
   const toggles = isPlainObject(given.toggles) ? given.toggles : {};
   const nudge = isPlainObject(given.nudge) ? given.nudge : {};
+  const brain = isPlainObject(given.brain) ? given.brain : {};
 
   return {
     port: positiveNumber(given.port, DEFAULTS.port),
@@ -98,6 +100,14 @@ function resolveConfig(raw, { warn = () => {}, source = 'pet.config.json' } = {}
     nudge: {
       text: textOr(nudge.text, DEFAULTS.nudge.text),
       systemMessage: textOr(nudge.systemMessage, DEFAULTS.nudge.systemMessage)
+    },
+    brain: {
+      enabled: booleanOr(brain.enabled, DEFAULTS.brain.enabled),
+      port: positiveNumber(brain.port, DEFAULTS.brain.port),
+      python: textOr(brain.python, DEFAULTS.brain.python),
+      workspace: textOr(brain.workspace, DEFAULTS.brain.workspace),
+      brainDir: textOr(brain.brainDir, DEFAULTS.brain.brainDir),
+      sessions: textOr(brain.sessions, DEFAULTS.brain.sessions)
     }
   };
 }

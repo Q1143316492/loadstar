@@ -1,0 +1,49 @@
+# 大脑对话
+
+宠物收起时也能问一句：点胶囊悬停出的 ✎（或打开对话卡打字），大脑跑一轮只读分析，结论按句进气泡、进卡片。这是宠物第一次真正调用模型，也是唯一花 token 的地方。
+
+## Sub-features
+
+- `brain-launch` 宠物启动时拉起 `agent/server/pet-brain/server.py`，`/health` 返回 `ready`。
+- `brain-quick` 悬停胶囊 → 点 ✎ → 输入 → Enter：窗口不变尺寸，气泡依次显示「在想…」「在读 X」「逐句回答」。
+- `brain-card` 点气泡或 💬 打开对话卡：页眉显示工作区路径，列表里是这一问一答；三句以上显示「展开」。
+- `brain-queue` 轮次进行中回车再发一句：消息以虚线「待发」入列，当前轮结束后自动开跑。
+- `brain-stop` 轮次中点「停止」：本轮以 `aborted` 收尾，已说出的句子保留，待发清空。
+- `brain-offline` 大脑不在时：卡片顶部红条、输入框禁用、气泡不再假装在想。
+- `brain-thread` 收起再打开、或重启宠物：`GET /thread` 回放这条对话线程。
+
+## How to get to it (user POV)
+
+- 收起态：鼠标悬停宠物下方胶囊 → 右边出现 ✎ → 点它变输入框 → 说完回车。
+- 收起态看结果：宠物头顶气泡，最多三行，点气泡打开对话卡看全文。
+- 展开态：卡片里打字回车；进行中按钮变「停止」，回车变「排队」。
+- 右键宠物：重启大脑 / 新对话。
+
+## Driving it with verify.js
+
+Preconditions:
+
+- 实例由 `verify.js launch` 起；`run.json` 的 `config.brain.port` 是这次的大脑端口，`config.brain.sessions` 是它的落盘目录。
+- 环境里有 `UTAGENT_API_KEY` 或 `DEEPSEEK_API_KEY`，否则只能验证离线态。
+
+- **大脑起来了。** 跑 `curl -s http://127.0.0.1:<brainPort>/health`：`{"ok":true,"ready":true}`。`ready:false` 说明没 key。
+- **直接看流（花 token）。** 用 `curl -N -X POST http://127.0.0.1:<brainPort>/turn -H "Content-Type: application/json" --data-binary @body.json`，body 是 UTF-8 文件 `{"text":"用一句话说这个仓库在做什么"}`。应看到 `status thinking` → 若干 `status tool` → `sentence` → `done stop`。中文不要写在命令行里（Windows 控制台编码会把 body 变成非 UTF-8）。
+- **桌面速问。** `verify.js` 没有鼠标悬停命令，用 CDP：先把鼠标移到胶囊上（`#capsule` 宽度 46 → 98），再点 `#chat-ask`，`#quick-box` 可见、`#quick-input` 拿到焦点；输入后按 `keyDown`（带 `text: ""`）的 Enter 提交。结果：气泡立刻变「在想…」、按钮变「停止」，然后工具标签、逐句回答；`#bubble-more` 在有第四句时出现。
+- **收起速问。** 三件事各验一次：`#quick-close` 点一下 → `view.quickOpen=false`、输入框隐藏、胶囊回来；输入为空时让输入框失焦 → 同样收起；有字时失焦 → **保持打开**，字不丢。
+- **打开详情。** 点 `#bubble`（气泡带 `status` 类时不可点）：`#chat` 可见、窗口 521×471、`#chat-path` 显示 `…/<末两级>`、列表里出现这一问一答。
+- **排队。** 卡片里发一句，进行中再发一句：第二条消息带 `queued` 类（虚线）。第一轮 `done` 后它自动变成普通消息并开始。
+- **停止。** 进行中点 `#chat-send`：按钮文本回到「发送」，`.chat-activity` 消失，已出现的句子还在。
+- **离线。** `curl -X POST http://127.0.0.1:<brainPort>/quit`，等约 10 秒（两次 5 秒健康探测）：`#chat-banner` 显示「大脑离线」、`#chat-input` 禁用。
+- **取证。** 速问一屏、卡片一屏各抓一份；同时把 `<brainPort>/thread` 的响应存下来作为服务端事实。
+
+## Gotchas
+
+- **花真钱**：这是唯一会调模型的路径。测试时一轮就够；`done.usage` 里有本次 token 数。
+- 大脑跑的是**仓库里的真代码**（`agent/server/pet-brain`），不是实例副本；改 `brain.py` 不用重装宠物，但**要重启大脑**（右键「重启大脑」）才生效。
+- 宠物启动时若没 key，大脑照样起、`ready:false`；补上 key 后要重启大脑。
+- 健康探测 5 秒一次、连续两次失败才判离线，所以杀掉大脑后界面要等约 10 秒才变。
+- 一轮硬上限 20 次工具调用 / 90 秒；撞限时 `done.reason=limit`，卡片会多一句说明。
+- 原生右键菜单（重启大脑 / 新对话）CDP 点不到，需要人工点一下。
+- 换工作区会**重建 agent**（`ReactLoopAgent.session` 是只读属性，不能赋值）；走 `POST /turn` 带不同 `workspace` 就能触发，失败会以 `error` 事件出现在卡片里。
+- 一轮的准备阶段（切工作区、预取事实）出错也会发出一条 `error` + `done`；如果看到只有「在想…」然后没了，先看 `app/state/brain.out`。
+- 大脑进程的日志在实例的 `app/state/brain.out`；`cleanup` 只保留 `evidence/`，看不到日志时去这里找。

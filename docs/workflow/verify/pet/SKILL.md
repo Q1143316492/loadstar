@@ -14,7 +14,8 @@ description: 驱动 cwl-pet 桌宠（Electron 透明窗口 + 本机 HTTP 服务�
 - **Surface**：一个常驻、置顶、透明的 Electron 窗口（宠物三态图 + 状态气泡 + 可展开的对话卡），外加一个只监听 `127.0.0.1` 的 HTTP 服务（`/health`、`/state`、`/event`、`/quit`）。窗口显示主进程聚合出的状态；事件来自 Claude Code 钩子。
 - **真实边界**：Claude Code 钩子进程 → `POST /event` → 状态机 → 窗口。验证时优先走真实钩子客户端（`agent/hooks/claude-code-hook.js`，仓库自带 `hooks/simulate.js` 驱动它）；钩子表达不了的时序用 `POST /event` 直接打服务端契约；用户点按和输入走 CDP 打进渲染页。**不 mock 任何一层。**
 - **日常实例不是验证对象**：用户自己的桌宠在 `47900` 上跑着，钩子可能已装、日志里有真实会话。验证永远用本助手起的隔离实例（副本源码 + 分配的空闲端口 + 独立 `--user-data-dir`），绝不对日常实例发 `/event`、`/quit` 或改它的配置。
-- 单元测试（`agent/client/pet` 下 `npm test`）覆盖状态机与分类的纯逻辑；本手册补的是「真实进程 + 真实渲染 + 真实钩子」的集成行为。两者都不能替代对方。
+- **大脑**（`agent/server/pet-brain/`）：宠物主进程拉起的 Python 服务，持有 wo-agent 的循环。它跑的是仓库里的真代码，不是实例副本；端口与落盘由副本配置覆盖，所以验证实例之间、以及与日常宠物之间互不干扰。
+- 单元测试（`agent/client/pet` 下 `npm test`；大脑在 `agent/server/pet-brain/tests`）覆盖状态机、分类、切句与一轮流程的纯逻辑；本手册补的是「真实进程 + 真实渲染 + 真实钩子 + 真实模型」的集成行为。两者都不能替代对方。
 
 ## Launch
 

@@ -7,6 +7,7 @@ const { createServer } = require('./server');
 const { loadRules } = require('./classify');
 const { createConfigLoader } = require('./config');
 const { createLogger, cleanupOldLogs } = require('./storage');
+const { BrainClient } = require('./brain-client');
 
 const CONFIG_PATH = path.join(__dirname, 'pet.config.json');
 const RULES_PATH = path.join(__dirname, 'tool-rules.json');
@@ -42,6 +43,56 @@ function getRules() {
 
 const logger = createLogger(LOGS_DIR);
 const state = createState({ getConfig, getRules, logger: (id, rec) => logger.write(id, rec) });
+
+// 大脑：常驻 Python 服务，宠物拉起、退出带走、不自动重启。
+const brain = new BrainClient({ getConfig, logDir: path.join(__dirname, 'state') });
+const turnQueue = [];
+let turnRunning = false;
+
+function brainContext() {
+  const config = getConfig();
+  const detail = state.aggregate().detail || [];
+  const sessions = detail.map((s) => ({
+    title: s.title, state: s.state, cwd: s.cwd, lastEventTs: s.lastEventTs
+  }));
+  let workspace = config.brain.workspace || '';
+  if (!workspace) {
+    const active = sessions.slice().sort((a, b) => (b.lastEventTs || 0) - (a.lastEventTs || 0))[0];
+    workspace = active && active.cwd ? active.cwd : brain.workspace();
+  }
+  return { workspace, sessions };
+}
+
+function sendToRenderer(channel, payload) {
+  if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
+}
+
+brain.on('status', (status) => sendToRenderer('pet-brain-status', status));
+brain.on('event', (event) => sendToRenderer('pet-brain-event', event));
+brain.on('reset', () => sendToRenderer('pet-brain-reset', {}));
+
+// 串行跑轮次：一次只有一个流；后面的排成「待发」。
+async function pumpTurns() {
+  if (turnRunning) return;
+  turnRunning = true;
+  try {
+    while (turnQueue.length > 0) {
+      const job = turnQueue.shift();
+      sendToRenderer('pet-brain-event', { type: 'turn-start', text: job.text, workspace: job.context.workspace });
+      await brain.send(job.text, job.context);
+    }
+  } finally {
+    turnRunning = false;
+  }
+}
+
+function enqueueTurn(text) {
+  const trimmed = String(text || '').trim();
+  if (!trimmed) return false;
+  turnQueue.push({ text: trimmed, context: brainContext() });
+  pumpTurns();
+  return true;
+}
 
 function loadPosition() {
   if (!getConfig().behavior.rememberPosition) return null;
@@ -227,6 +278,33 @@ ipcMain.on('request-state', (e) => {
   e.sender.send('pet-state', state.aggregate());
 });
 
+// ---------- 大脑 ----------
+
+ipcMain.on('brain-send', (_e, text) => {
+  enqueueTurn(text);
+});
+
+ipcMain.on('brain-cancel', async () => {
+  turnQueue.length = 0;
+  await brain.cancel();
+});
+
+ipcMain.on('brain-reset', async () => {
+  turnQueue.length = 0;
+  await brain.cancel();
+  await brain.reset();
+});
+
+ipcMain.on('brain-restart', async () => {
+  await brain.restart();
+});
+
+ipcMain.handle('brain-thread', async () => brain.thread());
+
+ipcMain.on('brain-status', (e) => {
+  e.sender.send('pet-brain-status', brain.status());
+});
+
 // 展开 / 收起对话卡：锚定宠物右下角，宠物在屏幕上原地不动，窗口向它左上展开。
 ipcMain.on('chat-toggle', (_e, open) => {
   if (!win || chatOpen === !!open) return;
@@ -257,6 +335,9 @@ function showPetMenu() {
   if (!win) return;
   const menu = Menu.buildFromTemplate([
     { label: '重启桌宠', click: () => restartApp() },
+    { label: '重启大脑', click: () => { brain.restart(); } },
+    { label: '新对话', click: () => { turnQueue.length = 0; brain.cancel().then(() => brain.reset()); } },
+    { type: 'separator' },
     { label: '退出', click: () => app.quit() }
   ]);
   menu.popup({ window: win });
@@ -298,7 +379,10 @@ app.whenReady().then(() => {
   const config = getConfig();
   cleanupOldLogs(LOGS_DIR, config.logs.keepDays);
   // 截图模式不占端口，便于和正在运行的桌宠并存。
-  if (!SHOT_PATH) startServer();
+  if (!SHOT_PATH) {
+    startServer();
+    brain.start();
+  }
   createWindow();
 
   // 换显示器 / 改缩放 / 拔掉副屏后，把宠物拉回可见区域。
@@ -322,7 +406,12 @@ app.whenReady().then(() => {
   }, 30 * 1000);
 });
 
+app.on('before-quit', () => {
+  brain.dispose();
+});
+
 app.on('window-all-closed', () => {
   logger.close();
+  brain.dispose();
   app.quit();
 });

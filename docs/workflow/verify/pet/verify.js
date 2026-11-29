@@ -22,7 +22,7 @@ const ELECTRON_BIN = process.platform === 'win32'
   ? path.join(SOURCE_DIR, 'node_modules', 'electron', 'dist', 'electron.exe')
   : path.join(SOURCE_DIR, 'node_modules', 'electron', 'dist', 'electron');
 const SOURCE_FILES = [
-  'main.js', 'preload.js', 'server.js', 'state.js', 'storage.js', 'classify.js', 'config.js',
+  'main.js', 'preload.js', 'brain-client.js', 'server.js', 'state.js', 'storage.js', 'classify.js', 'config.js',
   'pet.config.json', 'tool-rules.json', 'package.json', 'renderer', 'assets'
 ];
 const DEFAULT_ROOT = path.join(os.tmpdir(), 'pet-verify');
@@ -394,6 +394,16 @@ async function launch() {
 
   const config = readConfig(appDir);
   config.port = await freePort();
+  // 大脑是共享服务，不进副本：只把它指到真目录，端口与落盘都按实例隔离。
+  config.brain = {
+    ...(config.brain || {}),
+    port: await freePort(),
+    brainDir: path.join(REPO_ROOT, 'agent', 'server', 'pet-brain'),
+    sessions: path.join(runDir, 'brain-sessions'),
+    python: process.platform === 'win32'
+      ? path.join(REPO_ROOT, 'agent', 'server', 'wo-agent', '.venv', 'Scripts', 'python.exe')
+      : path.join(REPO_ROOT, 'agent', 'server', 'wo-agent', '.venv', 'bin', 'python')
+  };
   writeConfig(appDir, config);
   const debugPort = await freePort();
 

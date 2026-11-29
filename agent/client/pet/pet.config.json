@@ -27,5 +27,13 @@
   "nudge": {
     "text": "你已连续 {reads} 次工具调用没有任何写入。先向用户报一句：你在查什么、已经查到哪、下一步打算怎么办。",
     "systemMessage": "⏳ 连续 {reads} 次读未写"
+  },
+  "brain": {
+    "enabled": true,
+    "port": 47910,
+    "python": "",
+    "workspace": "",
+    "brainDir": "",
+    "sessions": ""
   }
 }

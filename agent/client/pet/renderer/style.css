@@ -49,38 +49,68 @@ body.chat #pet {
   pointer-events: none;
 }
 
-/* 打开对话的入口：垫在球下方的小胶囊，压在影子上。
-   在宠物图里不挡脸、不压球边，横向也够宽，好点。
-   它与右键菜单（重启 / 退出）互不相干。 */
-#chat-open {
+/* 胶囊：垫在球下方，压在影子上。平时 46×26，只有中间的信息键；
+   悬停时左右各长 26px，中间键原地不动（增长对称）。 */
+#capsule {
   position: absolute;
   left: 50%;
   bottom: 0;
   transform: translateX(-50%);
+  box-sizing: border-box;
   width: 46px;
+  height: 26px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 13px;
+  background: rgba(28, 30, 36, 0.92);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  -webkit-app-region: no-drag;
+  transition: width 0.16s ease;
+}
+
+#capsule:hover { width: 98px; }
+
+#capsule button {
+  flex: none;
+  width: 26px;
   height: 26px;
   padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 13px;
-  background: rgba(28, 30, 36, 0.92);
+  background: transparent;
   color: #dfe4ee;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  -webkit-app-region: no-drag;
   cursor: pointer;
-  opacity: 0.9;
 }
 
-#chat-open:hover { opacity: 1; background: rgba(58, 63, 77, 0.96); }
+#capsule button:hover { background: rgba(255, 255, 255, 0.14); }
+
+#capsule button:disabled {
+  color: rgba(223, 228, 238, 0.3);
+  cursor: default;
+}
+
+#capsule button:disabled:hover { background: transparent; }
+
+.capsule-wing {
+  width: 0 !important;
+  opacity: 0;
+  overflow: hidden;
+  transition: width 0.16s ease, opacity 0.16s ease;
+}
+
+#capsule:hover .capsule-wing { width: 26px !important; opacity: 1; }
 
 /* 有未读的主动消息：入口整颗亮一圈，右上角再补一个点；打开对话即清。 */
-#chat-open.unread {
+#capsule.unread {
   box-shadow: 0 0 0 2px rgba(255, 92, 157, 0.6), 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
-#chat-open.unread::after {
+#capsule.unread::after {
   content: '';
   position: absolute;
   top: 0;
@@ -92,23 +122,81 @@ body.chat #pet {
   box-shadow: 0 0 0 2px rgba(20, 21, 26, 0.9);
 }
 
+/* 速问输入：原地换成一行，不改变窗口尺寸；右侧一个 × 收起。 */
+.quick-box {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: 232px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px 0 11px;
+  border-radius: 13px;
+  background: rgba(28, 30, 36, 0.96);
+  box-shadow: 0 0 0 1px rgba(76, 141, 255, 0.65), 0 2px 10px rgba(0, 0, 0, 0.4);
+  -webkit-app-region: no-drag;
+}
+
+.quick-box.hidden { display: none; }
+
+.quick-input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #f2f4f8;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.quick-input::placeholder { color: #7c8598; }
+
+.quick-close {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #9aa3b2;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.quick-close:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #f2f4f8;
+}
+
 #bubble {
   position: absolute;
   /* 宠物图上方约有 15% 的透明留白，气泡下移进这段，视觉上才贴着球顶。 */
   bottom: calc(var(--pet-size) - 12px);
   left: 50%;
   transform: translateX(-50%);
-  max-width: calc(var(--pet-size) + 60px);
+  box-sizing: border-box;
+  width: calc(var(--pet-size) + 46px);
   padding: 5px 10px;
   border-radius: 10px;
   background: rgba(28, 30, 36, 0.92);
   color: #f2f4f8;
   font-size: 12px;
   line-height: 1.4;
-  white-space: nowrap;
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-direction: column;
+  gap: 2px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   -webkit-app-region: no-drag;
   cursor: pointer;
@@ -116,11 +204,24 @@ body.chat #pet {
 
 #bubble.hidden { display: none; }
 
+/* 气泡只给一眼：最多三行，再长就去对话卡看。 */
 #bubble-text {
-  max-width: calc(var(--pet-size) + 20px);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   overflow: hidden;
-  text-overflow: ellipsis;
+  word-break: break-word;
 }
+
+#bubble-more {
+  font-size: 10px;
+  color: #8fb4ff;
+}
+
+#bubble-more.hidden { display: none; }
+
+#bubble.status { cursor: default; }
 
 /* ---------- 对话卡 ---------- */
 
@@ -284,3 +385,77 @@ body.chat #pet {
 }
 
 .chat-send:hover { background: #5f9aff; }
+
+/* ---------- 大脑带来的新零件 ---------- */
+
+/* 页眉里的工作区路径：挤不下就省略，不换行。 */
+.chat-path {
+  flex: 1;
+  min-width: 0;
+  font-size: 10px;
+  color: #7c8598;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 离线 / 缺凭据的横幅：一条，不挡消息。 */
+#chat-banner {
+  flex: none;
+  padding: 6px 10px;
+  font-size: 10px;
+  color: #f0a19e;
+  background: rgba(217, 83, 79, 0.14);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+#chat-banner.hidden { display: none; }
+
+/* 过程一行：在想… / 在读 README.md。 */
+.chat-activity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 2px;
+  font-size: 10px;
+  color: #9aa3b2;
+}
+
+.chat-activity::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4c8dff;
+  flex: none;
+}
+
+/* 待发：虚线，比正常消息淡。 */
+.chat-msg.queued {
+  align-self: flex-end;
+  border: 1px dashed #5b6274;
+  background: transparent;
+  opacity: 0.6;
+}
+
+/* 展开 / 收起：行内小链接。 */
+.chat-more {
+  display: block;
+  margin-top: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #8fb4ff;
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.chat-more:hover { text-decoration: underline; }
+
+/* 轮次进行中：发送键换成停止键。 */
+.chat-send.stop { background: #d9534f; }
+
+.chat-send.stop:hover { background: #e4635f; }
+
+.chat-send:disabled { background: #3a3f4d; color: #7c8598; cursor: default; }

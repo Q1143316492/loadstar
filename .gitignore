@@ -5,3 +5,8 @@
 /agent/client/pet/node_modules/
 /agent/client/pet/state/
 /agent/client/pet/logs/
+
+# 桌宠大脑：会话日志与 Python 缓存不入版本管理
+/agent/server/pet-brain/sessions/
+/agent/server/pet-brain/**/__pycache__/
+/agent/server/pet-brain/.pytest_cache/

@@ -8,5 +8,16 @@ contextBridge.exposeInMainWorld('petAPI', {
   setChat: (open) => ipcRenderer.send('chat-toggle', !!open),
   onChat: (cb) => ipcRenderer.on('pet-chat', (_e, open) => cb(open)),
   initialState: process.env.PET_INITIAL_STATE || null,
-  initialChat: process.env.PET_INITIAL_CHAT === '1'
+  initialChat: process.env.PET_INITIAL_CHAT === '1',
+
+  // 大脑
+  brainSend: (text) => ipcRenderer.send('brain-send', text),
+  brainCancel: () => ipcRenderer.send('brain-cancel'),
+  brainReset: () => ipcRenderer.send('brain-reset'),
+  brainRestart: () => ipcRenderer.send('brain-restart'),
+  brainThread: () => ipcRenderer.invoke('brain-thread'),
+  requestBrainStatus: () => ipcRenderer.send('brain-status'),
+  onBrainStatus: (cb) => ipcRenderer.on('pet-brain-status', (_e, status) => cb(status)),
+  onBrainEvent: (cb) => ipcRenderer.on('pet-brain-event', (_e, event) => cb(event)),
+  onBrainReset: (cb) => ipcRenderer.on('pet-brain-reset', () => cb())
 });
