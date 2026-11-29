@@ -18,6 +18,13 @@ const { spawn, spawnSync } = require('node:child_process');
 
 const REPO_ROOT = path.resolve(__dirname, '../../../..');
 const SOURCE_DIR = path.join(REPO_ROOT, 'agent', 'client', 'pet');
+// 手册绑的是 lodestar 的仓库布局：宠物、大脑、wo-agent 三者同仓。
+// 被分析的工作区是另一回事——它每轮由请求给出（见 brain.workspace 与会话 cwd），
+// 随项目变（lodestar / Unity 封装层 / DSH），不影响这里的路径。
+const PET_BRAIN_DIR = path.join(REPO_ROOT, 'agent', 'server', 'pet-brain');
+const WO_AGENT_VENV_PYTHON = process.platform === 'win32'
+  ? path.join(REPO_ROOT, 'agent', 'server', 'wo-agent', '.venv', 'Scripts', 'python.exe')
+  : path.join(REPO_ROOT, 'agent', 'server', 'wo-agent', '.venv', 'bin', 'python');
 const ELECTRON_BIN = process.platform === 'win32'
   ? path.join(SOURCE_DIR, 'node_modules', 'electron', 'dist', 'electron.exe')
   : path.join(SOURCE_DIR, 'node_modules', 'electron', 'dist', 'electron');
@@ -281,6 +288,16 @@ async function cdpConnect(debugPort, appDir, { timeoutMs = 8000 } = {}) {
     const r = el.getBoundingClientRect();
     return { x: r.x + r.width / 2, y: r.y + r.height / 2, width: r.width, height: r.height };
   })()`);
+  // 元素此刻用户看得见吗：存在、有盒子、不是 display:none / visibility:hidden。
+  // 快照只覆盖它有状态的那部分，像速问框开没开这类由 DOM 决定的可观察项走这里。
+  const visible = (selector) => evaluate(`(() => {
+    const el = document.querySelector(${JSON.stringify(selector)});
+    if (!el) return { exists: false, visible: false, rect: null };
+    const style = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    const shown = style.display !== 'none' && style.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+    return { exists: true, visible: shown, rect: { x: r.x, y: r.y, width: r.width, height: r.height } };
+  })()`);
   const click = async (selector) => {
     const target = await rect(selector);
     if (!target) throw new Error(`找不到元素：${selector}`);
@@ -290,17 +307,26 @@ async function cdpConnect(debugPort, appDir, { timeoutMs = 8000 } = {}) {
       });
     }
   };
+  // 把鼠标停到元素中心：胶囊的两翼只在悬停时长出，点之前必须先停上去。
+  const hover = async (selector) => {
+    const target = await rect(selector);
+    if (!target) throw new Error(`找不到元素：${selector}`);
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: target.x, y: target.y, button: 'none' });
+  };
   const key = async (name) => {
     const known = {
-      Escape: { code: 'Escape', keyCode: 27 },
-      Enter: { code: 'Enter', keyCode: 13 },
-      Tab: { code: 'Tab', keyCode: 9 }
+      Escape: { code: 'Escape', keyCode: 27, text: null },
+      // Enter 必须带 text：rawKeyDown 没有字符，表单不会因此提交。
+      Enter: { code: 'Enter', keyCode: 13, text: '\r' },
+      Tab: { code: 'Tab', keyCode: 9, text: null }
     }[name];
     if (!known) throw new Error(`不支持的键：${name}`);
     let error = null;
-    for (const type of ['rawKeyDown', 'keyUp']) {
+    for (const type of known.text ? ['keyDown', 'keyUp'] : ['rawKeyDown', 'keyUp']) {
       try {
-        await send('Input.dispatchKeyEvent', { type, key: name, code: known.code, windowsVirtualKeyCode: known.keyCode });
+        const params = { type, key: name, code: known.code, windowsVirtualKeyCode: known.keyCode };
+        if (type === 'keyDown' && known.text) params.text = known.text;
+        await send('Input.dispatchKeyEvent', params);
       } catch (err) {
         // 收起态的 Esc 会让应用退出：keyUp 等不到回包是预期现象。
         error = err;
@@ -310,7 +336,7 @@ async function cdpConnect(debugPort, appDir, { timeoutMs = 8000 } = {}) {
   };
   const typeText = (text) => send('Input.insertText', { text });
 
-  return { send, evaluate, snapshot, shot, rect, click, key, typeText, close: () => ws.close() };
+  return { send, evaluate, snapshot, shot, rect, visible, click, hover, key, typeText, close: () => ws.close() };
 }
 
 // ---------- 证据 ----------
@@ -386,11 +412,9 @@ async function launch() {
   config.brain = {
     ...(config.brain || {}),
     port: await freePort(),
-    brainDir: path.join(REPO_ROOT, 'agent', 'server', 'pet-brain'),
+    brainDir: PET_BRAIN_DIR,
     sessions: path.join(runDir, 'brain-sessions'),
-    python: process.platform === 'win32'
-      ? path.join(REPO_ROOT, 'agent', 'server', 'wo-agent', '.venv', 'Scripts', 'python.exe')
-      : path.join(REPO_ROOT, 'agent', 'server', 'wo-agent', '.venv', 'bin', 'python')
+    python: WO_AGENT_VENV_PYTHON
   };
   writeConfig(appDir, config);
   const debugPort = await freePort();
@@ -508,6 +532,24 @@ async function doctor() {
   }
 
   add('evidence-dir', fs.existsSync(run.evidenceDir), run.evidenceDir);
+
+  // 手册绑的是仓库布局。三者少一个，launch 的副本能起、大脑起不来。
+  const layout = [
+    ['宠物源码', SOURCE_DIR],
+    ['大脑服务', PET_BRAIN_DIR],
+    ['wo-agent 解释器', WO_AGENT_VENV_PYTHON]
+  ];
+  const missing = layout.filter(([, dir]) => !fs.existsSync(dir));
+  add(
+    'layout',
+    missing.length === 0,
+    missing.length === 0
+      ? `宠物 ${SOURCE_DIR}｜大脑 ${PET_BRAIN_DIR}｜解释器 ${WO_AGENT_VENV_PYTHON}`
+      : `缺：${missing.map(([name, dir]) => `${name}(${dir})`).join('、')}；手册要求三者同仓，换一份检出跑就重跑 launch`
+  );
+  // 被分析的工作区是另一回事：每轮由请求给出，随项目变，不参与这条体检。
+  add('layout.workspace-note', true, `本轮分析的工作区由请求给出（当前 ${run.config?.brain?.workspace || '跟随会话 cwd'}），与上面三个代码路径无关`);
+
   if (run.git && run.git.dirty) {
     add('note-dirty-tree', true, '启动时 agent/client/pet 有未提交改动——证据只对这份工作树成立');
   }
@@ -598,6 +640,42 @@ async function click() {
   });
 }
 
+// 按坐标点一下：窗口里不属于任何控件的地方（空白）只能这样点到。
+async function tap() {
+  const at = String(value('at') || '');
+  const m = at.match(/^(-?\d+),(-?\d+)$/);
+  if (!m) fail('需要 --at x,y（窗口坐标，例如 --at 20,20）');
+  const x = Number(m[1]);
+  const y = Number(m[2]);
+  await withCdp(async (cdp) => {
+    for (const type of ['mousePressed', 'mouseReleased']) {
+      await cdp.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+    }
+    await sleep(250);
+    console.log(jsonPretty(JSON.parse(await cdp.snapshot())));
+  });
+}
+
+// 把鼠标停到元素上：悬停才出现的东西（胶囊两翼）用得到。
+async function hover() {
+  const selector = String(value('selector') || '');
+  if (!selector) fail('需要 --selector <CSS 选择器>');
+  await withCdp(async (cdp) => {
+    await cdp.hover(selector);
+    await sleep(250);
+    console.log(jsonPretty(JSON.parse(await cdp.snapshot())));
+  });
+}
+
+// 只回答「这个元素现在看得见吗」，不动页面、不点它。
+async function visible() {
+  const selector = String(value('selector') || '');
+  if (!selector) fail('需要 --selector <CSS 选择器>');
+  await withCdp(async (cdp) => {
+    console.log(jsonPretty({ selector, ...(await cdp.visible(selector)) }));
+  });
+}
+
 async function type() {
   const text = value('text');
   if (text === undefined) fail('需要 --text <内容>');
@@ -628,6 +706,9 @@ async function configure() {
   if (flag('reset')) {
     const repoConfig = readConfig(SOURCE_DIR);
     repoConfig.port = run.port;
+    // 这两块是 launch 按实例分配的，不是仓库配置的一部分：冲掉它们，
+    // 宠物就会去连日常大脑的端口，实例随即「大脑离线」、输入框禁用。
+    repoConfig.brain = { ...(repoConfig.brain || {}), ...(run.config?.brain || {}) };
     writeConfig(run.appDir, repoConfig);
     console.log(jsonPretty(readConfig(run.appDir)));
     return;
@@ -735,6 +816,9 @@ const COMMANDS = {
   dom,
   snap,
   click,
+  hover,
+  tap,
+  visible,
   type,
   key,
   configure,
@@ -756,6 +840,9 @@ async function main() {
   dom          打印渲染页快照
   snap         快照 + 可选截图（--png）
   click        在渲染页点一个元素（--selector）
+  hover        把鼠标停到元素上（--selector），悬停才出现的东西用得到
+  tap          按坐标点一下（--at x,y），点空白处用得到
+  visible      只回答元素现在看得见吗（--selector），不动页面
   type         向焦点输入文本（--text）
   key          按键（--key Escape|Enter|Tab [--no-snapshot]）
   configure    热改副本配置（--set 键=值，可多次；--reset 还原）

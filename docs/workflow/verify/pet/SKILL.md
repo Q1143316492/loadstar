@@ -90,6 +90,9 @@ node docs/workflow/verify/pet/verify.js doctor --run "<RUN_DIR>"
 - 每个配方从**刚 `launch` 的基线**开始（`sessions=0`、`idle`）。配方会自己造会话；结束时用 `simulate --end` 或直接 `cleanup`。
 - 断言优先看 `/state`（服务端事实）与快照（渲染页的只读接口 `window.petSnapshot()`，用户看到的事实），不要读源码里的数字。气泡里的 `consecutiveLimit` 来自配置，先 doctor 拿到实际值。
 - 事件到达时 `/state` 立刻更新；渲染页由主进程广播，通常几十毫秒内跟上。用 `snap` 观察变化，不用固定 `sleep` 冒充同步——唯一的固定等待是空闲降级的 30 秒 tick（`main.js` 每 30 秒调一次 `state.tick()`）。
+- 气泡是瞬时的：状态一变它出现、到点（`bubble.autoHideSeconds`）就收。断言 `bubble.text` 要在触发后立刻 `snap`；想让它马上消失就 `tap --at 20,20`。
+- 验证实例的窗口就在桌面上，可能收到真实按键。`input.value` 里冒出陌生文字不是回归。
+- `key --key Enter` 会带字符提交（表单才认）；`Esc` 两段语义——卡片收起时按它会退出应用，按之前先 `snap` 确认 `chat.open:true`。
 - 配置改动：副本的 `pet.config.json` 热读，1 秒内生效。
 
   ```bash
@@ -131,6 +134,7 @@ node docs/workflow/verify/pet/verify.js cleanup --run "<RUN_DIR>"
 - 只关自己启动的实例：端口来自 `run.json`，兜底按 `run.json` 的 pid 收尾。**绝不对 `47900` 发 `/quit`，也绝不按进程名杀 Electron**——那会连带结束用户的日常桌宠。
 - 失败的迭代也要 `cleanup`，否则残留窗口、端口和临时配置会让下一次 `launch`/doctor 读到旧实例。
 - 观测到但没取证的中间状态，用 `evidence` 当场落盘；不要指望在 cleanup 之后还能从实例里读回来。
+- `cleanup` 保留 `RUN_DIR/evidence` 与 `RUN_DIR/run.json`，删掉 `app/`、`profile/` 等临时状态。**之后不要再 `rm -rf` 整个 `RUN_DIR`**——证据就在里面。要腾地方，先把它挪走或只删 `app/`。
 
 ## Helpers
 
@@ -145,6 +149,9 @@ node docs/workflow/verify/pet/verify.js cleanup --run "<RUN_DIR>"
 | `dom --run <dir>` | 打印渲染页快照 |
 | `snap --run <dir> [--png <file>]` | 快照 + 可选截图 |
 | `click --run <dir> --selector <CSS>` | CDP 点按元素 |
+| `hover --run <dir> --selector <CSS>` | 把鼠标停到元素上；悬停才出现的东西（胶囊两翼）用得到 |
+| `tap --run <dir> --at x,y` | 按坐标点一下；点不属于任何控件的空白用得到 |
+| `visible --run <dir> --selector <CSS>` | 只回答元素现在看得见吗，不动页面 |
 | `type --run <dir> --text <内容>` | 向焦点输入文本 |
 | `key --run <dir> --key Escape\|Enter\|Tab [--no-snapshot]` | 真实按键；收起态 `Esc` 会退出应用，用 `--no-snapshot` 免得快照失败 |
 | `configure --run <dir> (--set <键>=<值> ... \| --reset)` | 改副本配置（热读 1 秒）或还原 |
