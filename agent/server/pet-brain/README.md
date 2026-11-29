@@ -4,6 +4,8 @@
 
 **它不修改 wo-agent。** 只 `import` 它的公开包（`compose` / `agent` / `session` / `workspace` / `system_prompt`），组装代码住在本目录。
 
+`agent/server/wo-agent` 是 git submodule（上游 `lodestar` 分支）。目录空的先跑 `git submodule update --init --recursive`。
+
 ## 边界
 
 - **只读工具面**：只注册 `read` / `grep` / `glob`。写工具不在工具表里，`bash` 也不挂。

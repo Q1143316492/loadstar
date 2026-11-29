@@ -1,0 +1,4 @@
+[submodule "agent/server/wo-agent"]
+	path = agent/server/wo-agent
+	url = git@github.com:Q1143316492/wo-agent.git
+	branch = lodestar

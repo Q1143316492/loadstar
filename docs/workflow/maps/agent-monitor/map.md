@@ -23,12 +23,13 @@
   - 现有钩子命令是绝对路径，挪目录后必须重装。
   - `cwl-sync` 只同步 `workflow/cwl-*`，`agent/` 天然不受影响。
 - 项目约定照旧：不自动提交；Markdown 严格 UTF-8 无 BOM。
+- **2026-11-29 更新：本图的「原仓库冻结」已被推翻。** wo-agent 要同时服务 Unity 那边的宿主，改为 git submodule 引用上游 `lodestar` 分支；本地改动已 fast-forward 推回 `Q1143316492/wo-agent` 的 `main` 与 `lodestar`。见根 README 与 `agent/server/pet-brain/README.md`。
 
 ## 已定决策
 
 <!-- 索引：每条已解决的 ticket 一行 —— - [标题](tickets/NN-slug.md)：一行摘要 -->
 
-- [桌宠与 wo-agent 怎么合进一个仓库](tickets/01-repo-layout.md)：`git subtree add` 引入（保留 10 提交），`agent/{hooks,client/pet,server/wo-agent}` 三者平级；hooks 是生产者不归 client；原仓库冻结。
+- [桌宠与 wo-agent 怎么合进一个仓库](tickets/01-repo-layout.md)：`git subtree add` 引入（保留 10 提交），`agent/{hooks,client/pet,server/wo-agent}` 三者平级；hooks 是生产者不归 client；原仓库冻结（**已推翻，见备注**）。
 - [动手搬家](tickets/04-migration.md)：目录用 `git mv` 搬迁保历史，路径全部改写，钩子重装；`npm test` 与手动探针均通过。旧地图 agent-hook 未归档，留作遗留项。
 
 ## 尚未明确

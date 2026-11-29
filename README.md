@@ -11,6 +11,16 @@
 - **自写**：`cwl-ask`、`cwl-debug-mode`、`cwl-direct`、`cwl-doc-writing`（据 pstack `unslop` 与 OpenSpec `writing.md` 合并）、`cwl-pet`（配套 `agent/` 桌宠）。
 - **参考存档**：[`reference/`](reference/) 存着四套上游库的只读快照（mattpocock / openspec / superpowers / poteto-plugins，版本 pin 见其 [`README.md`](reference/README.md)），供取材用。poteto 那份已裁剪，只留 41 篇与通用工作流相关的技能。
 
+装在别处之前先知道：`agent/server/wo-agent/` 是一个 **git submodule**（上游 `Q1143316492/wo-agent` 的 `lodestar` 分支）。克隆本仓库要用 `--recursive`，已有的克隆补一次：
+
+```bash
+git clone --recursive <本仓库>
+# 或者
+git submodule update --init --recursive
+```
+
+少了这一步，桌宠的大脑起不来（它要 `agent/server/wo-agent/.venv`）。在子模块里改了东西是两步：先在子模块内提交并推送，回父仓库提交指针更新。
+
 ## 安装
 
 **装哪一级，先问用户，不要替用户选**：项目目录只对当前项目生效、通常随项目进版本控制；用户目录对所有项目生效，不进任何项目仓库。
