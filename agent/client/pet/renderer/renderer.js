@@ -11,18 +11,21 @@ const pet = document.getElementById('pet');
 const petImg = document.getElementById('pet-img');
 const bubble = document.getElementById('bubble');
 const bubbleText = document.getElementById('bubble-text');
-const bubbleMore = document.getElementById('bubble-more');
 
 const chat = document.getElementById('chat');
 const chatPath = document.getElementById('chat-path');
 const chatBanner = document.getElementById('chat-banner');
+const chatSettingsBtn = document.getElementById('chat-settings-btn');
+const chatSettingsPanel = document.getElementById('chat-settings-panel');
+const settingAutoHide = document.getElementById('setting-bubble-autohide');
+const settingsStatus = document.getElementById('settings-status');
+const settingsSave = document.getElementById('settings-save');
 const chatOpenBtn = document.getElementById('chat-open');
 const chatAskBtn = document.getElementById('chat-ask');
 const capsule = document.getElementById('capsule');
 const chatCollapseBtn = document.getElementById('chat-collapse');
 const chatClearBtn = document.getElementById('chat-clear');
 const chatAvatar = document.getElementById('chat-avatar');
-const chatStatus = document.getElementById('chat-status');
 const chatList = document.getElementById('chat-list');
 const chatEmpty = document.getElementById('chat-empty');
 const chatForm = document.getElementById('chat-form');
@@ -49,8 +52,14 @@ const view = {
   turn: { active: false, phase: '', tool: '', text: '', expanded: false, question: '' },
   queue: [],        // 待发（本地）
   messages: [],     // {from:'user'|'pet'|'activity', text, ts, quick?, queued?, expanded?}
-  workspace: ''     // 页眉显示的路径
+  workspace: '',    // 页眉显示的路径
+  settings: { bubble: { autoHideSeconds: 10 } },
+  settingsOpen: false
 };
+
+// 气泡是瞬时的：事件推动它出现，时间或手势把它收回去。
+// 常驻的是对话卡，不是气泡——气泡只是「宠物刚说了句话」的那一下。
+const bubbleState = { text: '', status: false, timer: null };
 
 // 主动消息按 id 去重：状态每次广播都会带上最近几条，窗口只显示没见过的。
 let lastNoticeId = 0;
@@ -164,29 +173,40 @@ function renderMessages() {
 
 // ---------- 渲染：气泡与胶囊 ----------
 
-function bubbleTextForTurn() {
-  if (!brainReady()) return { text: '', more: false, status: true };
-  if (view.turn.phase === 'thinking') return { text: '在想…', more: false, status: true };
-  if (view.turn.phase === 'tool') return { text: view.turn.tool, more: false, status: true };
-  if (view.turn.text) return { text: view.turn.text, more: true, status: false };
-  const lastPet = [...view.messages].reverse().find((m) => m.from === 'pet');
-  if (lastPet) return { text: lastPet.text, more: true, status: false };
-  return { text: '', more: false, status: true };
+/**
+ * 让气泡说一句话。
+ * - sticky=true：跟着轮次走（在想… / 在读 X / 正在逐句说），不单独计时。
+ * - status=true：只是样式——用过程提示的样式画，仍然会按秒数收起。
+ * - 其余：一句说完了，按配置的秒数自动收起。
+ */
+function showBubble(text, { status = false, sticky = false } = {}) {
+  if (!text) return;
+  clearTimeout(bubbleState.timer);
+  bubbleState.timer = null;
+  bubbleState.text = text;
+  bubbleState.status = status;
+  renderBubble();
+  if (sticky) return;
+  const seconds = Number(view.settings.bubble.autoHideSeconds);
+  if (seconds > 0) {
+    bubbleState.timer = setTimeout(hideBubble, seconds * 1000);
+  }
+}
+
+function hideBubble() {
+  clearTimeout(bubbleState.timer);
+  bubbleState.text = '';
+  bubbleState.timer = null;
+  renderBubble();
 }
 
 function renderBubble() {
-  if (view.chatOpen) {
+  if (view.chatOpen || !bubbleState.text) {
     bubble.classList.add('hidden');
     return;
   }
-  const info = bubbleTextForTurn();
-  if (!info.text) {
-    bubble.classList.add('hidden');
-    return;
-  }
-  bubbleText.textContent = info.text;
-  bubbleMore.classList.toggle('hidden', !info.more);
-  bubble.classList.toggle('status', info.status);
+  bubbleText.textContent = bubbleState.text;
+  bubble.classList.toggle('status', bubbleState.status);
   bubble.classList.remove('hidden');
 }
 
@@ -196,9 +216,9 @@ function renderCapsule() {
 }
 
 function renderChrome() {
-  const status = statusText(view);
-  chatStatus.textContent = status;
   chatPath.textContent = view.workspace ? shortPath(view.workspace) : '';
+  // 卡片窄，路径只留末两级；完整路径挂在悬停提示上。
+  chatPath.title = view.workspace || '';
   const banner = brainBanner();
   chatBanner.textContent = banner;
   chatBanner.classList.toggle('hidden', !banner);
@@ -224,7 +244,6 @@ function render() {
   petImg.src = ASSETS[view.state] || '../assets/unknown.svg';
   chatAvatar.src = ASSETS[view.state] || '../assets/unknown.svg';
 
-  const text = statusText(view);
   if (view.chatOpen) {
     chat.classList.remove('hidden');
   } else {
@@ -255,7 +274,7 @@ function onBrainEvent(event) {
     view.turn = { active: true, phase: 'thinking', tool: '', text: '', expanded: false, question: event.text };
     if (event.workspace) view.workspace = event.workspace;
     renderMessages();
-    renderBubble();
+    showBubble('在想…', { status: true, sticky: true });
     renderChrome();
     return;
   }
@@ -263,7 +282,7 @@ function onBrainEvent(event) {
     view.turn.phase = event.kind;
     if (event.kind === 'tool') view.turn.tool = event.label;
     renderMessages();
-    renderBubble();
+    showBubble(event.kind === 'tool' ? event.label : '在想…', { status: true, sticky: true });
     return;
   }
   if (event.type === 'sentence') {
@@ -274,7 +293,8 @@ function onBrainEvent(event) {
     if (last && last.live) last.text = view.turn.text;
     else pushMessage({ from: 'pet', text: view.turn.text, ts: Date.now(), live: true });
     renderMessages();
-    renderBubble();
+    // 说话的过程中气泡跟着长，不开始计时；说完（done）才开始。
+    showBubble(view.turn.text, { sticky: true });
     return;
   }
   if (event.type === 'done') {
@@ -285,6 +305,7 @@ function onBrainEvent(event) {
     const text = event.code === 'auth' ? '大脑没有模型凭据。' : `大脑出错了：${event.message || '未知错误'}`;
     pushMessage({ from: 'pet', text, ts: Date.now() });
     renderMessages();
+    showBubble(text);
   }
 }
 
@@ -298,21 +319,27 @@ function stopTurn() {
 
 function finishTurn(reason) {
   const last = view.messages[view.messages.length - 1];
+  let spoken = '';
   if (last && last.live) {
     last.live = false;
     const count = last.text.split(/(?<=[。！？；!?;\n])/).filter((s) => s.trim()).length;
     last.more = count > 3 ? count - 3 : 0;
     last.expanded = false;
+    spoken = last.text;
     if (!last.text && reason === 'aborted') view.messages.pop();
   } else if (reason === 'aborted') {
     // 一个字没说就停了：不留下空气泡。
   }
   if (reason === 'limit') {
-    pushMessage({ from: 'pet', text: '这一轮太长，我先停了。可以问细一点，或者让我接着看。', ts: Date.now() });
+    const note = '这一轮太长，我先停了。可以问细一点，或者让我接着看。';
+    pushMessage({ from: 'pet', text: note, ts: Date.now() });
+    spoken = note;
   }
   view.turn = { active: false, phase: '', tool: '', text: '', expanded: false, question: '' };
   renderMessages();
-  renderBubble();
+  // 这一轮说完了：气泡停留一会儿再收起；从没说过话就什么都不显示。
+  if (spoken) showBubble(spoken);
+  else hideBubble();
   renderChrome();
 }
 
@@ -361,6 +388,9 @@ function setChat(open) {
   view.quickOpen = false;
   if (open) view.unread = false;
   document.body.classList.toggle('chat', open);
+  // 打开对话卡就把气泡收掉：详情已经在卡里，气泡再挂着没有意义。
+  if (open) hideBubble();
+  if (!open) closeSettings();
   render();
   window.petAPI.setChat(open);
   if (open) {
@@ -394,7 +424,7 @@ function submitTurn(text, { quick = false } = {}) {
   else view.turn = { active: true, phase: 'thinking', tool: '', text: '', expanded: false, question: trimmed };
   window.petAPI.brainSend(trimmed);
   renderMessages();
-  renderBubble();
+  if (!running) showBubble('在想…', { status: true, sticky: true });
   renderChrome();
   return true;
 }
@@ -407,8 +437,53 @@ function clearChat() {
   view.turn = { active: false, phase: '', tool: '', text: '', expanded: false, question: '' };
   view.unread = false;
   renderMessages();
-  renderBubble();
+  hideBubble();
   renderChrome();
+}
+
+// ---------- 设置面板 ----------
+
+async function openSettings() {
+  view.settingsOpen = true;
+  chat.classList.add('settings-open');
+  chatSettingsPanel.classList.remove('hidden');
+  settingsStatus.textContent = '';
+  try {
+    const current = await window.petAPI.settingsGet();
+    // 等回来的这段时间卡片可能已经收了：别把面板开在一张看不见的卡上。
+    if (!view.chatOpen) return;
+    if (current && current.bubble) {
+      view.settings.bubble = current.bubble;
+      settingAutoHide.value = String(current.bubble.autoHideSeconds);
+    }
+  } catch {
+    settingAutoHide.value = String(view.settings.bubble.autoHideSeconds);
+  }
+}
+
+function closeSettings() {
+  view.settingsOpen = false;
+  chat.classList.remove('settings-open');
+  chatSettingsPanel.classList.add('hidden');
+}
+
+async function saveSettings() {
+  const seconds = Number(settingAutoHide.value);
+  if (!Number.isFinite(seconds) || seconds < 0) {
+    settingsStatus.textContent = '请填 0 到 3600 之间的秒数';
+    settingsStatus.style.color = '#f0a19e';
+    return;
+  }
+  try {
+    const saved = await window.petAPI.saveBubbleSettings({ autoHideSeconds: seconds });
+    view.settings.bubble = saved.bubble;
+    settingAutoHide.value = String(saved.bubble.autoHideSeconds);
+    settingsStatus.textContent = '已保存';
+    settingsStatus.style.color = '#7cbf8e';
+  } catch (err) {
+    settingsStatus.textContent = `保存失败：${err.message}`;
+    settingsStatus.style.color = '#f0a19e';
+  }
 }
 
 // ---------- 交互 ----------
@@ -424,6 +499,14 @@ bubble.addEventListener('click', () => {
 chatAskBtn.addEventListener('click', (e) => { e.stopPropagation(); openQuick(); });
 chatCollapseBtn.addEventListener('click', () => setChat(false));
 chatClearBtn.addEventListener('click', clearChat);
+chatSettingsBtn.addEventListener('click', () => {
+  if (view.settingsOpen) closeSettings();
+  else openSettings();
+});
+settingsSave.addEventListener('click', saveSettings);
+settingAutoHide.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); saveSettings(); }
+});
 
 quickClose.addEventListener('click', (e) => {
   e.stopPropagation();
@@ -465,6 +548,7 @@ chatSendBtn.addEventListener('click', (e) => {
 function applyState(payload) {
   if (!payload || !payload.main) return;
   if (window.petAPI.initialState) return; // 截图模式：固定在 --state 指定的画面上
+  const before = statusText(view);
   view.state = payload.main.state || 'idle';
   view.detail = payload.main;
   view.sessions = payload.sessions || 0;
@@ -475,6 +559,13 @@ function applyState(payload) {
   }
   render();
   applyNotices(payload.notices);
+
+  // Claude Code 的状态变化也借气泡说一句：预警、开始干活这类「刚发生」的事。
+  // 大脑在跑时不抢气泡——那时候气泡归大脑。
+  const after = statusText(view);
+  if (!view.turn.active && after && after !== before) {
+    showBubble(after, { status: true });
+  }
 }
 
 // Esc：速问先关；轮次在跑先停；卡片展开收起；最后退出。
@@ -494,6 +585,19 @@ window.petAPI.onBrainReset(() => {
   view.messages = [];
   renderMessages();
 });
+
+// 点窗口里宠物、胶囊、气泡、对话卡以外的空白处：气泡立刻收起。
+document.addEventListener('click', (e) => {
+  if (bubble.classList.contains('hidden')) return;
+  if (e.target.closest('#bubble, #capsule, #quick-box, #chat, #pet')) return;
+  hideBubble();
+});
+
+// 气泡的自动收起秒数从配置里读一次；在设置面板里改完会再更新。
+window.petAPI.settingsGet()
+  .then((current) => { if (current && current.bubble) view.settings.bubble = current.bubble; })
+  .catch(() => {});
+
 window.petAPI.requestState();
 window.petAPI.requestBrainStatus();
 document.body.classList.toggle('chat', view.chatOpen);

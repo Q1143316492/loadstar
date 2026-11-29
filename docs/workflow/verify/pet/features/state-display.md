@@ -1,6 +1,6 @@
 # 三态外观与状态气泡
 
-宠物在窗口里的脸（灰 / 蓝 / 橙）和头顶气泡，是用户判断「有没有会话在干活、是不是该管管了」的主要渠道。窗口永远只显示一个会话：预警优先于工作中，工作中优先于空闲；多个预警按最早进入的那个排。气泡末尾会补上「另 N 个预警」「共 N 会话」，让人知道还有别的会话。
+宠物在窗口里的脸（灰 / 蓝 / 橙）和头顶气泡，是用户判断「有没有会话在干活、是不是该管管了」的主要渠道。**气泡是瞬时的**：状态变化时出现，按 `bubble.autoHideSeconds` 收起（默认 10，0 = 不收）。窗口永远只显示一个会话：预警优先于工作中，工作中优先于空闲；多个预警按最早进入的那个排。气泡末尾会补上「另 N 个预警」「共 N 会话」，让人知道还有别的会话。
 
 ## Sub-features
 
@@ -24,6 +24,7 @@ Preconditions:
 - 从 doctor 或 `state` 读出 `consecutiveLimit`，下文记作 `<limit>`（默认 25；用户调过 `thresholds.consecutiveReads` 时会不同）。
 - 钩子通道先设 `PET_PORT=<launch 打印的 port>`。
 
+- **气泡会自动收起。** 任何一次气泡出现后，等 `bubble.autoHideSeconds` 秒（默认 10），`#bubble` 应带 `hidden`；把配置改成 0 后不再自动收。页眉不再显示 Claude Code 状态文字，这段状态只借气泡短暂出现。
 - **空闲基线。** 跑 `node docs/workflow/verify/pet/verify.js snap`。得到 `state: "idle"`、`img: "idle.svg"`、`bubbleHidden: true`、`window.width: 240`、`sessions` 为 0（`state` 命令里看）。
 - **工作态。** 跑 `PET_PORT=<PORT> node agent/hooks/simulate.js --reads 3 --keep --session w1`。再 `snap`：`state: "working"`、`img: "working.svg"`、`bubbleHidden: false`、`bubble` 形如 `Read · 3/<limit>`；`state` 里 `main.session="w1"`、`reads=3`、`tool="Read"`。看完结束它：`simulate.js --end --session w1`。
 - **预警态。** 跑 `PET_PORT=<PORT> node agent/hooks/simulate.js --reads <limit> --keep --session a1`。`snap`：`state: "alert"`、`img: "alert.svg"`、`bubble` 为 `连续 <limit> 次读未写`；`state` 里 `alerts=1`、`sessions=1`。日志里应有 `"reason":"consecutive-reads"`：

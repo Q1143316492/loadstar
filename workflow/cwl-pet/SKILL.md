@@ -112,6 +112,7 @@ Get-Process electron -ErrorAction SilentlyContinue | Stop-Process -Force
 | `port` | 监听端口，默认 47900；钩子从同一份配置读取，改这一处就够（`PET_PORT` 环境变量可临时覆盖） |
 | `window` | 窗口尺寸与宠物图片大小 |
 | `logs.keepDays` | 事件日志保留天数，默认 7 |
+| `bubble.autoHideSeconds` | 气泡停在宠物头顶多少秒后自己收起，默认 10；`0` 表示不自动收。对话卡页眉的齿轮也能改 |
 | `brain.enabled` | 是否拉起大脑服务，默认 true；关掉后对话卡不可用，只显示 Claude Code 会话 |
 | `brain.port` | 大脑端口，默认 47910 |
 | `brain.python` | 用哪个解释器跑大脑；空着用 `server/wo-agent/.venv` 里的 Python |
@@ -126,6 +127,7 @@ Get-Process electron -ErrorAction SilentlyContinue | Stop-Process -Force
 对话卡里打一句话，宠物会调 wo-agent 跑一轮只读分析（read / grep / glob），把结论按句吐进气泡与卡片。**只有人在对话卡里说话才会跑**——钩子事件只当上下文，不触发执行。每轮最多 20 次工具调用、90 秒。
 
 - 速问输入框右侧的 × 收回胶囊；输入为空时点别处也会收回，**有字时不会**——写了一半的问题不会被吞掉。
+- 气泡是**瞬时**的：说话时出现，到 `bubble.autoHideSeconds` 秒收起；点气泡开对话卡，点窗口空白处立刻收起。常驻的是对话卡，不是气泡。
 - 服务代码在 `PET_ROOT/../server/pet-brain/`（即 `agent/server/pet-brain/`），依赖 `agent/server/wo-agent` 的解释器与包。
 - `agent/server/wo-agent` 是 **git submodule**（上游 `Q1143316492/wo-agent` 的 `lodestar` 分支）。目录是空的时候，在 lodestar 根跑一次 `git submodule update --init --recursive`，再按 wo-agent 的 README 建 `.venv`。
 - 宠物启动时把它拉起，退出时带走；**挂了不会自动重启**，右键宠物有「重启大脑」「新对话」。

@@ -305,6 +305,22 @@ ipcMain.on('brain-status', (e) => {
   e.sender.send('pet-brain-status', brain.status());
 });
 
+// ---------- 设置 ----------
+// 只改气泡这一节，其余键原样保留；写回后配置热读会在 1 秒内生效。
+
+ipcMain.handle('settings-get', () => ({ bubble: getConfig().bubble }));
+
+ipcMain.handle('settings-save-bubble', (_e, patch) => {
+  const seconds = Number(patch && patch.autoHideSeconds);
+  if (!Number.isFinite(seconds) || seconds < 0 || seconds > 3600) {
+    throw new Error('自动收起秒数必须在 0 到 3600 之间');
+  }
+  const raw = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8').replace(/^﻿/, ''));
+  raw.bubble = { ...(raw.bubble && typeof raw.bubble === 'object' ? raw.bubble : {}), autoHideSeconds: Math.round(seconds) };
+  fs.writeFileSync(CONFIG_PATH, JSON.stringify(raw, null, 2) + '\n', 'utf8');
+  return { bubble: { autoHideSeconds: Math.round(seconds) } };
+});
+
 // 展开 / 收起对话卡：锚定宠物右下角，宠物在屏幕上原地不动，窗口向它左上展开。
 ipcMain.on('chat-toggle', (_e, open) => {
   if (!win || chatOpen === !!open) return;

@@ -19,5 +19,9 @@ contextBridge.exposeInMainWorld('petAPI', {
   requestBrainStatus: () => ipcRenderer.send('brain-status'),
   onBrainStatus: (cb) => ipcRenderer.on('pet-brain-status', (_e, status) => cb(status)),
   onBrainEvent: (cb) => ipcRenderer.on('pet-brain-event', (_e, event) => cb(event)),
-  onBrainReset: (cb) => ipcRenderer.on('pet-brain-reset', () => cb())
+  onBrainReset: (cb) => ipcRenderer.on('pet-brain-reset', () => cb()),
+
+  // 设置
+  settingsGet: () => ipcRenderer.invoke('settings-get'),
+  saveBubbleSettings: (patch) => ipcRenderer.invoke('settings-save-bubble', patch)
 });

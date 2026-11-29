@@ -214,13 +214,6 @@ body.chat #pet {
   word-break: break-word;
 }
 
-#bubble-more {
-  font-size: 10px;
-  color: #8fb4ff;
-}
-
-#bubble-more.hidden { display: none; }
-
 #bubble.status { cursor: default; }
 
 /* ---------- 对话卡 ---------- */
@@ -265,18 +258,9 @@ body.chat #pet {
   color: #f2f4f8;
 }
 
-.chat-status {
-  margin-left: auto;
-  min-width: 0;
-  font-size: 10px;
-  color: #9aa3b2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 #chat-collapse,
-#chat-clear {
+#chat-clear,
+#chat-settings-btn {
   flex: none;
   width: 22px;
   height: 22px;
@@ -293,7 +277,11 @@ body.chat #pet {
 }
 
 #chat-collapse:hover,
-#chat-clear:hover { background: rgba(255, 255, 255, 0.18); }
+#chat-clear:hover,
+#chat-settings-btn:hover { background: rgba(255, 255, 255, 0.18); }
+
+/* 设置面板开着时，齿轮按下去的状态。 */
+#chat.settings-open #chat-settings-btn { background: rgba(76, 141, 255, 0.35); }
 
 .chat-list {
   flex: 1;
@@ -392,6 +380,7 @@ body.chat #pet {
 .chat-path {
   flex: 1;
   min-width: 0;
+  margin-left: auto;
   font-size: 10px;
   color: #7c8598;
   white-space: nowrap;
@@ -459,3 +448,87 @@ body.chat #pet {
 .chat-send.stop:hover { background: #e4635f; }
 
 .chat-send:disabled { background: #3a3f4d; color: #7c8598; cursor: default; }
+
+/* ---------- 设置面板 ---------- */
+
+#chat-settings-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+#chat-settings-panel.hidden { display: none; }
+
+.settings-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #f2f4f8;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #dfe4ee;
+}
+
+.settings-label { flex: 1; }
+
+.settings-number {
+  width: 64px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 7px;
+  padding: 5px 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f2f4f8;
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.settings-number:focus { box-shadow: 0 0 0 1px rgba(76, 141, 255, 0.65); }
+
+.settings-unit { font-size: 11px; color: #9aa3b2; }
+
+.settings-hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #7c8598;
+}
+
+.settings-actions {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-status {
+  flex: 1;
+  font-size: 11px;
+  color: #7cbf8e;
+}
+
+.settings-save {
+  border: 0;
+  border-radius: 8px;
+  padding: 7px 14px;
+  background: #4c8dff;
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.settings-save:hover { background: #5f9aff; }
+
+/* 设置面板打开时，让位给面板：列表与输入框收起来。 */
+#chat.settings-open .chat-list,
+#chat.settings-open .chat-form { display: none; }

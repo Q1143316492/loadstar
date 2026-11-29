@@ -5,8 +5,8 @@
 ## Sub-features
 
 - `brain-launch` 宠物启动时拉起 `agent/server/pet-brain/server.py`，`/health` 返回 `ready`。
-- `brain-quick` 悬停胶囊 → 点 ✎ → 输入 → Enter：窗口不变尺寸，气泡依次显示「在想…」「在读 X」「逐句回答」。
-- `brain-card` 点气泡或 💬 打开对话卡：页眉显示工作区路径，列表里是这一问一答；三句以上显示「展开」。
+- `brain-quick` 悬停胶囊 → 点 ✎ → 输入 → Enter：窗口不变尺寸，气泡依次显示「在想…」「在读 X」「逐句回答」，说完按配置秒数自动收起。
+- `brain-card` 点气泡或 💬 打开对话卡：页眉只放头像、名字、工作区路径（末两级，悬停看全路径）和三个按钮——设置、清空、收起；列表里是这一问一答；三句以上显示「展开」。
 - `brain-queue` 轮次进行中回车再发一句：消息以虚线「待发」入列，当前轮结束后自动开跑。
 - `brain-stop` 轮次中点「停止」：本轮以 `aborted` 收尾，已说出的句子保留，待发清空。
 - `brain-offline` 大脑不在时：卡片顶部红条、输入框禁用、气泡不再假装在想。
@@ -15,7 +15,7 @@
 ## How to get to it (user POV)
 
 - 收起态：鼠标悬停宠物下方胶囊 → 右边出现 ✎ → 点它变输入框 → 说完回车。
-- 收起态看结果：宠物头顶气泡，最多三行，点气泡打开对话卡看全文。
+- 收起态看结果：宠物头顶气泡，最多三行，到点自动收起；点气泡打开对话卡看全文，点空白处立刻收起。
 - 展开态：卡片里打字回车；进行中按钮变「停止」，回车变「排队」。
 - 右键宠物：重启大脑 / 新对话。
 
@@ -28,7 +28,11 @@ Preconditions:
 
 - **大脑起来了。** 跑 `curl -s http://127.0.0.1:<brainPort>/health`：`{"ok":true,"ready":true}`。`ready:false` 说明没 key。
 - **直接看流（花 token）。** 用 `curl -N -X POST http://127.0.0.1:<brainPort>/turn -H "Content-Type: application/json" --data-binary @body.json`，body 是 UTF-8 文件 `{"text":"用一句话说这个仓库在做什么"}`。应看到 `status thinking` → 若干 `status tool` → `sentence` → `done stop`。中文不要写在命令行里（Windows 控制台编码会把 body 变成非 UTF-8）。
-- **桌面速问。** `verify.js` 没有鼠标悬停命令，用 CDP：先把鼠标移到胶囊上（`#capsule` 宽度 46 → 98），再点 `#chat-ask`，`#quick-box` 可见、`#quick-input` 拿到焦点；输入后按 `keyDown`（带 `text: ""`）的 Enter 提交。结果：气泡立刻变「在想…」、按钮变「停止」，然后工具标签、逐句回答；`#bubble-more` 在有第四句时出现。
+- **桌面速问。** `verify.js` 没有鼠标悬停命令，用 CDP：先把鼠标移到胶囊上（`#capsule` 宽度 46 → 98），再点 `#chat-ask`，`#quick-box` 可见、`#quick-input` 拿到焦点；输入后按 `keyDown`（带 `text: ""`）的 Enter 提交。结果：气泡立刻变「在想…」、按钮变「停止」，然后工具标签、逐句回答。
+
+- **气泡是瞬时的。** 一轮结束后气泡按 `bubble.autoHideSeconds` 收起（默认 10，0 = 不收）。量法：记录 `#bubble` 从可见到 `hidden` 的时间，与配置比对。气泡上**没有**「看详情」这类文字；`#bubble-more` 不存在。
+- **点空白处收起。** 气泡可见时，在窗口里宠物、胶囊、气泡、对话卡以外的地方点一下（CDP 打一个 `mousePressed`/`mouseReleased` 到 `(20, 20)`），气泡立刻隐藏。
+- **设置面板。** 对话卡页眉的齿轮打开设置：`#chat` 带 `settings-open`、`#chat-list` 的 `display` 为 `none`、`#setting-bubble-autohide` 显示当前秒数。改值后点 `#settings-save`，`#settings-status` 显示「已保存」，`pet.config.json` 的 `bubble.autoHideSeconds` 跟着变。
 - **收起速问。** 三件事各验一次：`#quick-close` 点一下 → `view.quickOpen=false`、输入框隐藏、胶囊回来；输入为空时让输入框失焦 → 同样收起；有字时失焦 → **保持打开**，字不丢。
 - **打开详情。** 点 `#bubble`（气泡带 `status` 类时不可点）：`#chat` 可见、窗口 521×471、`#chat-path` 显示 `…/<末两级>`、列表里出现这一问一答。
 - **排队。** 卡片里发一句，进行中再发一句：第二条消息带 `queued` 类（虚线）。第一轮 `done` 后它自动变成普通消息并开始。

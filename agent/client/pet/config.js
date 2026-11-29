@@ -17,10 +17,11 @@ const DEFAULTS = {
   logs: { dir: 'logs', keepDays: 7 },
   toggles: { pet: true, systemMessage: true, agentNudge: true },
   nudge: { text: '', systemMessage: '' },
+  bubble: { autoHideSeconds: 10 },
   brain: { enabled: true, port: 47910, python: '', workspace: '', brainDir: '', sessions: '' }
 };
 
-const SECTIONS = ['window', 'behavior', 'thresholds', 'logs', 'toggles', 'nudge', 'brain'];
+const SECTIONS = ['window', 'behavior', 'thresholds', 'logs', 'toggles', 'nudge', 'bubble', 'brain'];
 
 function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -37,6 +38,12 @@ function booleanOr(value, fallback) {
 
 function textOr(value, fallback) {
   return typeof value === 'string' ? value : fallback;
+}
+
+// 气泡的自动收起秒数允许 0（0 = 不自动收），所以不能用只认正数的 positiveNumber。
+function secondsOr(value, fallback) {
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 ? n : fallback;
 }
 
 // 纯函数：把原始 JSON 解析成填好默认值的配置，顺便报告多余的键。
@@ -60,6 +67,7 @@ function resolveConfig(raw, { warn = () => {}, source = 'pet.config.json' } = {}
   const logs = isPlainObject(given.logs) ? given.logs : {};
   const toggles = isPlainObject(given.toggles) ? given.toggles : {};
   const nudge = isPlainObject(given.nudge) ? given.nudge : {};
+  const bubble = isPlainObject(given.bubble) ? given.bubble : {};
   const brain = isPlainObject(given.brain) ? given.brain : {};
 
   return {
@@ -100,6 +108,9 @@ function resolveConfig(raw, { warn = () => {}, source = 'pet.config.json' } = {}
     nudge: {
       text: textOr(nudge.text, DEFAULTS.nudge.text),
       systemMessage: textOr(nudge.systemMessage, DEFAULTS.nudge.systemMessage)
+    },
+    bubble: {
+      autoHideSeconds: secondsOr(bubble.autoHideSeconds, DEFAULTS.bubble.autoHideSeconds)
     },
     brain: {
       enabled: booleanOr(brain.enabled, DEFAULTS.brain.enabled),
