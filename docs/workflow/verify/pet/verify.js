@@ -261,25 +261,13 @@ async function cdpConnect(debugPort, appDir, { timeoutMs = 8000 } = {}) {
     }
     return result.result.value;
   };
+  // 快照走渲染页自己的只读接口（window.petSnapshot），不按 DOM id 逐个取值：
+  // 页面结构改了，接口不变；接口没了，这里会明确报错而不是悄悄读成 null。
   const snapshot = () => evaluate(`(() => {
-    const text = (id) => { const el = document.getElementById(id); return el ? el.textContent : null; };
-    const hidden = (id) => { const el = document.getElementById(id); return el ? el.classList.contains('hidden') : null; };
-    const pet = document.getElementById('pet').getBoundingClientRect();
-    const active = document.activeElement;
-    return JSON.stringify({
-      state: document.getElementById('pet').dataset.state,
-      img: document.getElementById('pet-img').src.split('/').pop(),
-      bubble: text('bubble-text'),
-      bubbleHidden: hidden('bubble'),
-      chatHidden: hidden('chat'),
-      chatStatus: text('chat-status'),
-      unread: document.getElementById('chat-open').classList.contains('unread'),
-      inputValue: document.getElementById('chat-input').value,
-      focus: active ? (active.id || active.className || active.tagName) : null,
-      messages: [...document.querySelectorAll('.chat-msg')].map((el) => el.textContent),
-      window: { x: window.screenX, y: window.screenY, width: window.outerWidth, height: window.outerHeight },
-      pet: { x: pet.x, y: pet.y, width: pet.width, height: pet.height }
-    });
+    if (typeof window.petSnapshot !== 'function') {
+      throw new Error('渲染页没有快照接口 window.petSnapshot（宠物版本过旧或脚本没加载）');
+    }
+    return JSON.stringify(window.petSnapshot());
   })()`);
   const shot = async (file) => {
     const result = await send('Page.captureScreenshot', { format: 'png', fromSurface: true });

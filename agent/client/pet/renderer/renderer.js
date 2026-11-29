@@ -174,22 +174,26 @@ function renderMessages() {
 // ---------- 渲染：气泡与胶囊 ----------
 
 /**
- * 让气泡说一句话。
- * - sticky=true：跟着轮次走（在想… / 在读 X / 正在逐句说），不单独计时。
- * - status=true：只是样式——用过程提示的样式画，仍然会按秒数收起。
- * - 其余：一句说完了，按配置的秒数自动收起。
+ * 让气泡回应一个事件。规则在 bubble.js 里：事件 + 配置 → 下一个气泡状态。
+ * 这里只负责两件它不该知道的事——清旧表、起新表、画出来。
+ *
+ * 事件类型：thinking / tool / sentence（跟着轮次，不计时）、
+ *          finished / external / error（出现后按配置秒数收起）。
  */
-function showBubble(text, { status = false, sticky = false } = {}) {
-  if (!text) return;
+function showBubble(event) {
+  const next = window.BubbleRules.bubbleFor(event, view.settings.bubble);
   clearTimeout(bubbleState.timer);
   bubbleState.timer = null;
-  bubbleState.text = text;
-  bubbleState.status = status;
+  if (!next) {
+    bubbleState.text = '';
+    renderBubble();
+    return;
+  }
+  bubbleState.text = next.text;
+  bubbleState.status = next.tone === 'status';
   renderBubble();
-  if (sticky) return;
-  const seconds = Number(view.settings.bubble.autoHideSeconds);
-  if (seconds > 0) {
-    bubbleState.timer = setTimeout(hideBubble, seconds * 1000);
+  if (next.expiresInMs !== null) {
+    bubbleState.timer = setTimeout(hideBubble, next.expiresInMs);
   }
 }
 
@@ -274,7 +278,7 @@ function onBrainEvent(event) {
     view.turn = { active: true, phase: 'thinking', tool: '', text: '', expanded: false, question: event.text };
     if (event.workspace) view.workspace = event.workspace;
     renderMessages();
-    showBubble('在想…', { status: true, sticky: true });
+    showBubble({ type: 'thinking', text: '在想…' });
     renderChrome();
     return;
   }
@@ -282,7 +286,9 @@ function onBrainEvent(event) {
     view.turn.phase = event.kind;
     if (event.kind === 'tool') view.turn.tool = event.label;
     renderMessages();
-    showBubble(event.kind === 'tool' ? event.label : '在想…', { status: true, sticky: true });
+    showBubble(event.kind === 'tool'
+      ? { type: 'tool', label: event.label }
+      : { type: 'thinking', text: '在想…' });
     return;
   }
   if (event.type === 'sentence') {
@@ -294,7 +300,7 @@ function onBrainEvent(event) {
     else pushMessage({ from: 'pet', text: view.turn.text, ts: Date.now(), live: true });
     renderMessages();
     // 说话的过程中气泡跟着长，不开始计时；说完（done）才开始。
-    showBubble(view.turn.text, { sticky: true });
+    showBubble({ type: 'sentence', text: view.turn.text });
     return;
   }
   if (event.type === 'done') {
@@ -305,7 +311,7 @@ function onBrainEvent(event) {
     const text = event.code === 'auth' ? '大脑没有模型凭据。' : `大脑出错了：${event.message || '未知错误'}`;
     pushMessage({ from: 'pet', text, ts: Date.now() });
     renderMessages();
-    showBubble(text);
+    showBubble({ type: 'error', text });
   }
 }
 
@@ -338,7 +344,7 @@ function finishTurn(reason) {
   view.turn = { active: false, phase: '', tool: '', text: '', expanded: false, question: '' };
   renderMessages();
   // 这一轮说完了：气泡停留一会儿再收起；从没说过话就什么都不显示。
-  if (spoken) showBubble(spoken);
+  if (spoken) showBubble({ type: 'finished', text: spoken });
   else hideBubble();
   renderChrome();
 }
@@ -424,7 +430,7 @@ function submitTurn(text, { quick = false } = {}) {
   else view.turn = { active: true, phase: 'thinking', tool: '', text: '', expanded: false, question: trimmed };
   window.petAPI.brainSend(trimmed);
   renderMessages();
-  if (!running) showBubble('在想…', { status: true, sticky: true });
+  if (!running) showBubble({ type: 'thinking', text: '在想…' });
   renderChrome();
   return true;
 }
@@ -564,7 +570,7 @@ function applyState(payload) {
   // 大脑在跑时不抢气泡——那时候气泡归大脑。
   const after = statusText(view);
   if (!view.turn.active && after && after !== before) {
-    showBubble(after, { status: true });
+    showBubble({ type: 'external', text: after });
   }
 }
 
@@ -603,3 +609,61 @@ window.petAPI.requestBrainStatus();
 document.body.classList.toggle('chat', view.chatOpen);
 render();
 renderMessages();
+
+// ---------- 只读快照 ----------
+//
+// 对外只暴露状态，不暴露 DOM。验证助手、排障脚本都读这一个接口，
+// 页面结构怎么改都不会让它们悄悄读到 null 还以为是「没问题」。
+
+window.petSnapshot = () => {
+  const rect = (el) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) };
+  };
+  return {
+    state: view.state,
+    img: (petImg.src.split('/').pop() || ''),
+    unread: view.unread === true,
+    bubble: {
+      visible: !bubble.classList.contains('hidden'),
+      text: bubbleState.text,
+      tone: bubbleState.status ? 'status' : 'normal',
+      timer: bubbleState.timer !== null
+    },
+    chat: {
+      open: view.chatOpen,
+      settingsOpen: view.settingsOpen,
+      banner: chatBanner.classList.contains('hidden') ? '' : chatBanner.textContent,
+      path: chatPath.textContent,
+      pathTitle: chatPath.title,
+      messages: view.messages.filter((m) => !m.hidden).map((m) => ({
+        from: m.from,
+        text: m.text,
+        queued: m.queued === true,
+        live: m.live === true
+      }))
+    },
+    // Claude Code 的状态文字现在只在气泡里短暂出现；这里是它的当前值。
+    statusText: statusText(view),
+    turn: {
+      active: view.turn.active,
+      phase: view.turn.phase,
+      queued: view.messages.filter((m) => m.queued).length
+    },
+    brain: view.brain.state,
+    workspace: view.workspace,
+    settings: { autoHideSeconds: view.settings.bubble.autoHideSeconds },
+    input: {
+      value: chatInput.value,
+      quick: quickInput.value,
+      disabled: chatInput.disabled,
+      focus: (() => {
+        const el = document.activeElement;
+        return el ? el.id || el.className || el.tagName : null;
+      })()
+    },
+    window: { x: window.screenX, y: window.screenY, width: window.outerWidth, height: window.outerHeight },
+    pet: rect(pet)
+  };
+};

@@ -88,7 +88,7 @@ node docs/workflow/verify/pet/verify.js doctor --run "<RUN_DIR>"
 **驱动约定**
 
 - 每个配方从**刚 `launch` 的基线**开始（`sessions=0`、`idle`）。配方会自己造会话；结束时用 `simulate --end` 或直接 `cleanup`。
-- 断言优先看 `/state`（服务端事实）与 DOM 快照（用户看到的事实），不要读源码里的数字。气泡里的 `consecutiveLimit` 来自配置，先 doctor 拿到实际值。
+- 断言优先看 `/state`（服务端事实）与快照（渲染页的只读接口 `window.petSnapshot()`，用户看到的事实），不要读源码里的数字。气泡里的 `consecutiveLimit` 来自配置，先 doctor 拿到实际值。
 - 事件到达时 `/state` 立刻更新；渲染页由主进程广播，通常几十毫秒内跟上。用 `snap` 观察变化，不用固定 `sleep` 冒充同步——唯一的固定等待是空闲降级的 30 秒 tick（`main.js` 每 30 秒调一次 `state.tick()`）。
 - 配置改动：副本的 `pet.config.json` 热读，1 秒内生效。
 
@@ -106,7 +106,7 @@ node docs/workflow/verify/pet/verify.js doctor --run "<RUN_DIR>"
 node docs/workflow/verify/pet/verify.js evidence --label alert-consecutive
 ```
 
-一次取证写进 `RUN_DIR/evidence/`：`<label>.state.json`（`/state` 全文）、`<label>.dom.json`（渲染页快照）、`<label>.png`（窗口内容截图）。`--no-png` 可省截图。证据目录默认为 `RUN_DIR/evidence`，`launch --evidence <dir>` 可另选；无论选哪里，`cleanup` 都保留它。
+一次取证写进 `RUN_DIR/evidence/`：`<label>.state.json`（`/state` 全文）、`<label>.dom.json`（`window.petSnapshot()` 的返回，不是 DOM 转储）、`<label>.png`（窗口内容截图）。`--no-png` 可省截图。证据目录默认为 `RUN_DIR/evidence`，`launch --evidence <dir>` 可另选；无论选哪里，`cleanup` 都保留它。
 
 **证明标准**
 
@@ -116,7 +116,7 @@ node docs/workflow/verify/pet/verify.js evidence --label alert-consecutive
 - 用第二个视角做只读确认：会话结束要同时看到 `/state.detail` 里消失与 `sessions` 计数下降；通知要同时看到服务端 `notices` 与窗口 `messages`。
 - 每个证据记录功能 id 与入口（例如 `display-multi` 走「第二个会话开始预警」这条路径）。
 - 时间窗预警断言日志里的 `"reason":"time-window"`，不要拿气泡文字当判据——气泡在两种预警下都写「连续 N 次读未写」，其中 N 是连续读次数。
-- 气泡在 idle 时是隐藏的，`#bubble-text` 里可能残留上一状态的字；断言可见性要带 `bubbleHidden`。
+- 气泡在 idle 时是隐藏的，`bubble.text` 里可能残留上一状态的字；断言可见性要看 `bubble.visible`。
 - 所有层都是真实的，不需要 mock，也不要用测试专用端点或内部 setter 伪造状态；`--state=` 是截图原型开关，只在 `--shot` 模式下用，活实例上用它等于造假。
 - `cleanup` 会把 `app/logs/*.jsonl` 搬进 `evidence/logs/`，日志证据不会随实例消失。
 

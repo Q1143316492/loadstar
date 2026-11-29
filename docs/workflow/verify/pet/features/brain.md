@@ -28,17 +28,20 @@ Preconditions:
 
 - **大脑起来了。** 跑 `curl -s http://127.0.0.1:<brainPort>/health`：`{"ok":true,"ready":true}`。`ready:false` 说明没 key。
 - **直接看流（花 token）。** 用 `curl -N -X POST http://127.0.0.1:<brainPort>/turn -H "Content-Type: application/json" --data-binary @body.json`，body 是 UTF-8 文件 `{"text":"用一句话说这个仓库在做什么"}`。应看到 `status thinking` → 若干 `status tool` → `sentence` → `done stop`。中文不要写在命令行里（Windows 控制台编码会把 body 变成非 UTF-8）。
-- **桌面速问。** `verify.js` 没有鼠标悬停命令，用 CDP：先把鼠标移到胶囊上（`#capsule` 宽度 46 → 98），再点 `#chat-ask`，`#quick-box` 可见、`#quick-input` 拿到焦点；输入后按 `keyDown`（带 `text: ""`）的 Enter 提交。结果：气泡立刻变「在想…」、按钮变「停止」，然后工具标签、逐句回答。
+- **桌面速问。** `verify.js` 没有鼠标悬停命令，用 CDP：先把鼠标移到胶囊上（`#capsule` 宽度 46 → 98），再点 `#chat-ask`，`#quick-box` 可见、`#quick-input` 拿到焦点；输入后按 `keyDown`（带 `text: ""`）的 Enter 提交。结果：`snap` 里 `bubble.visible:true`、`bubble.tone:"status"`、`bubble.timer:false`，随后工具标签、逐句回答。
 
-- **气泡是瞬时的。** 一轮结束后气泡按 `bubble.autoHideSeconds` 收起（默认 10，0 = 不收）。量法：记录 `#bubble` 从可见到 `hidden` 的时间，与配置比对。气泡上**没有**「看详情」这类文字；`#bubble-more` 不存在。
+- **气泡是瞬时的。** 一轮结束后气泡按 `bubble.autoHideSeconds` 收起（默认 10，0 = 不收）。量法：记 `snap` 的 `bubble.visible` 从 `true` 变 `false` 的时间，与 `settings.autoHideSeconds` 比对；`bubble.timer` 应在说完后为 `true`。气泡上**没有**「看详情」这类文字；`#bubble-more` 不存在。
 - **点空白处收起。** 气泡可见时，在窗口里宠物、胶囊、气泡、对话卡以外的地方点一下（CDP 打一个 `mousePressed`/`mouseReleased` 到 `(20, 20)`），气泡立刻隐藏。
-- **设置面板。** 对话卡页眉的齿轮打开设置：`#chat` 带 `settings-open`、`#chat-list` 的 `display` 为 `none`、`#setting-bubble-autohide` 显示当前秒数。改值后点 `#settings-save`，`#settings-status` 显示「已保存」，`pet.config.json` 的 `bubble.autoHideSeconds` 跟着变。
+- **设置面板。** 对话卡页眉的齿轮打开设置：`snap` 的 `chat.settingsOpen` 为 `true`、`settings.autoHideSeconds` 是当前值；`#setting-bubble-autohide` 的 `value` 与它一致。改值后点 `#settings-save`：`settings.autoHideSeconds` 立刻变成新值，`pet.config.json` 的 `bubble.autoHideSeconds` 跟着变。
 - **收起速问。** 三件事各验一次：`#quick-close` 点一下 → `view.quickOpen=false`、输入框隐藏、胶囊回来；输入为空时让输入框失焦 → 同样收起；有字时失焦 → **保持打开**，字不丢。
-- **打开详情。** 点 `#bubble`（气泡带 `status` 类时不可点）：`#chat` 可见、窗口 521×471、`#chat-path` 显示 `…/<末两级>`、列表里出现这一问一答。
+- **打开详情。** 点 `#bubble`（气泡带 `status` 类时不可点）：`snap` 的 `chat.open` 为 `true`、`bubble.visible` 为 `false`、`window.width` 约 521、`chat.path` 是 `…/<末两级>`（`chat.pathTitle` 是全路径）、`chat.messages` 里出现这一问一答。
 - **排队。** 卡片里发一句，进行中再发一句：第二条消息带 `queued` 类（虚线）。第一轮 `done` 后它自动变成普通消息并开始。
 - **停止。** 进行中点 `#chat-send`：按钮文本回到「发送」，`.chat-activity` 消失，已出现的句子还在。
-- **离线。** `curl -X POST http://127.0.0.1:<brainPort>/quit`，等约 10 秒（两次 5 秒健康探测）：`#chat-banner` 显示「大脑离线」、`#chat-input` 禁用。
+- **离线。** `curl -X POST http://127.0.0.1:<brainPort>/quit`，等约 10 秒（两次 5 秒健康探测）：`snap` 的 `chat.banner` 含「大脑离线」、`input.disabled` 为 `true`。
 - **取证。** 速问一屏、卡片一屏各抓一份；同时把 `<brainPort>/thread` 的响应存下来作为服务端事实。
+
+
+- **快照接口。** `snap` 读的是渲染页的 `window.petSnapshot()`，不是 DOM 转储。字段：`state` / `img` / `unread` / `bubble{visible,text,tone,timer}` / `chat{open,settingsOpen,banner,path,pathTitle,messages[]}` / `statusText` / `turn{active,phase,queued}` / `brain` / `workspace` / `settings` / `input{value,quick,disabled,focus}` / `window` / `pet`。DOM 结构变了不影响它；接口缺失时 `snap` 会直接报错。
 
 ## Gotchas
 

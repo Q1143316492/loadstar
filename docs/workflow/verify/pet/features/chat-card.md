@@ -27,12 +27,12 @@ Preconditions:
 - 所有命令在仓库根目录执行（`simulate.js` 用当前目录当会话的 `cwd`，会话名会用到目录名）。
 
 - **展开。** 跑 `node docs/workflow/verify/pet/verify.js click --selector '#chat-open'`。得到 `chatHidden:false`、`focus:"chat-input"`、`window.width:521`、`window.height ≥ 320`；`bubbleHidden:true`（气泡让位）。
-- **发送。** 依次 `click --selector '#chat-input'`、`type --text '回归测试消息'`、`click --selector '.chat-send'`。最后一条 `messages` 形如 `你 · HH:MM回归测试消息`，`inputValue:""`。
+- **发送。** 依次 `click --selector '#chat-input'`、`type --text '回归测试消息'`、`click --selector '.chat-send'`。最后一条 `chat.messages` 形如 `{from:"user", text:"回归测试消息"}`，`input.value` 为空。
 - **清空。** `click --selector '#chat-clear'`，`messages:[]`。
-- **收起。** `key --key Escape`：`chatHidden:true`、`window.width:240`，宠物在屏幕上的位置与展开前一致（`window.x + pet.x` 不变）。**不要再按一次 Esc**——收起态按它会直接退出实例。
+- **收起。** `key --key Escape`：`chat.open:false`、`window.width:240`，宠物在屏幕上的位置与展开前一致（`window.x + pet.x` 不变）。**不要再按一次 Esc**——收起态按它会直接退出实例。
 - **这一轮结束（收起态 + 未读）。** 先收起，再跑
   `PET_PORT=<PORT> node agent/hooks/simulate.js --reads 3 --stop --keep --session t1`。
-  `snap`：`unread:true`、`messages` 里出现 `这一轮结束了 · lodestar · t1`；`state` 里 `notices` 最后一条的 `kind:"turn-end"`、`session:"t1"`、`title:null`、`cwd` 是仓库根。再 `click --selector '#chat-open'`，`unread:false`，消息仍在。
+  `snap`：`unread:true`、`chat.messages` 里最后一条的 `text` 是 `这一轮结束了 · lodestar · t1`；`state` 里 `notices` 最后一条的 `kind:"turn-end"`、`session:"t1"`、`title:null`、`cwd` 是仓库根。再 `click --selector '#chat-open'`，`unread:false`，消息仍在。
 - **纯聊天回合不报。** 读一次 `state` 里的 `notices` 长度；发 `event --json '{"event":"SessionStart","session_id":"chat-only","cwd":"D:/x"}'`、`event --event UserPromptSubmit --session chat-only`、`event --event Stop --session chat-only`。`notices` 长度不变。
 - **`stop_hook_active` 不报。** 新会话 `SessionStart`、`UserPromptSubmit`、一次 `PostToolUse --tool Read`，然后
   `event --json '{"event":"Stop","session_id":"active1","stop_hook_active":true}'`。`notices` 长度不变；`/state.detail` 里会话仍在。

@@ -31,7 +31,7 @@
 - 截图认得出应用与状态：宠物图、气泡文字（可见时）、`data-state`。截图只含窗口内容，不证明位置、置顶、拖动。
 - 写操作看副作用：预警要同时有 `/state` 与日志里的 `transition`；「这一轮结束」要同时有 `/state.notices` 与对话卡消息；会话结束要看到 `detail` 消失与 `sessions` 下降。
 - 时间窗预警断言日志 `"reason":"time-window"`，不拿气泡文字当判据（两种预警的气泡都写「连续 N 次读未写」）。
-- 气泡在 idle 时隐藏，`#bubble-text` 可能残留旧字；断言可见性必须带 `bubbleHidden`。
+- 气泡在 idle 时隐藏，但 `bubble.text` 可能残留旧字；断言可见性必须看 `bubble.visible`，不能看文字是否为空。
 - 不用 mock，不用内部 setter；`--state=` 只配 `--shot` 用，活实例上用它等于伪造。
 - 证据落在 `RUN_DIR/evidence/`，`cleanup` 会保留它并把实例日志搬进 `evidence/logs/`。
 
