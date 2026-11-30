@@ -4,6 +4,9 @@
 
 ## 目录
 
+- [`../INDEX.md`](../INDEX.md) —— 文档总索引：现行文档一行一份，归档与废弃不列入（`cwl-docs-revise` 维护；`cwl-docs-audit` 先读它）。
+- `../archive/` —— 归档：仍有价值但还没整理好的文档，仅供追溯，不作参考（`cwl-docs-revise` 建）。
+- `../deprecated/` —— 废弃：大概率可删但还没想好内容搬去哪的文档，同上（`cwl-docs-revise` 建）。
 - `specs/<slug>/` —— 计划产物：`spec.md` 加 `tickets/<NN>-<slug>.md`（`cwl-to-plan`）。
 - `spec-lite/<任务slug>.md` —— 一次性清单：「要做」与「验收」两列，小任务三五条、大任务按需（`cwl-direct` 写，`cwl-code-review` 读）。任务完成即删，不留档。
 - `cwl-debug/<run-id>.log` —— 调试探针的输出（`cwl-debug-mode` 写）。每次调试一个文件，收尾删掉。

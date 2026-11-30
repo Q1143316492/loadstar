@@ -27,7 +27,7 @@
 | `wayfinder` | `cwl-wayfinder/` | 中译 + 本地化：地图与决策 ticket 改为 `docs/workflow/maps/<努力名>/`（`map.md` + `tickets/NN-*.md`），认领 / 阻塞 / 前沿全部换成文件字段（`类型` / `状态` / `阻塞于`） |
 | `wait-what` | `cwl-wait-what/` | 中译；description 面向人一行。**2026-10-16 复检改判**：原判「不做」（意思等价 + 5 分钟可搬），后按「镜头型技能」改判——与 `cwl-show-me` 同族：零设置、全场景、口头禅即修 |
 
-> `workflow/` 里另有 5 个非 matt 技能：`cwl-doc-writing`（据 pstack `unslop` 与 OpenSpec `writing.md` 合并）、`cwl-ask`（自写路由器，形制来自上游 `ask-matt`）、`cwl-show-me`（humanlayer，原文照搬）、`cwl-debug-mode`（自写，替换已删除的 `diagnosing-bugs`）、`cwl-sync`（自写，同步本技能库到本机技能目录）。另有 `cwl-explore`（据 openspec `explore` 改写，剥掉 CLI 绑定与 store 机制）已于 2026-11-16 退役到下级的 [`archive/`](../archive/cwl-explore/SKILL.md)。
+> `workflow/` 里另有自写、取自 humanlayer 与 OpenSpec 等来源的技能，完整清单见 [`workflow-map.md`](workflow-map.md)；本文只记录 mattpocock 上游 38 个技能的去向。`cwl-explore`（据 openspec `explore` 改写）已于 2026-11-16 退役到下级的 [`archive/`](../archive/cwl-explore/SKILL.md)。
 
 ## 🗑️ 已删除（1 个，2026-10-31）
 
@@ -56,7 +56,7 @@
 
 | 技能 | 判据 |
 |---|---|
-| `ask-matt` | 上游版不做（流程图引用未移植技能、带 setup 前置）。**2026-10-16 改判衍生**：做了自己的版本 `cwl-ask`——地图不会跟着技能挂载走，仓外需要它；`PHASE-BOUNDARIES.md` 的五选项已收入其简版 |
+| `ask-matt` | 上游版不做（流程图引用未移植技能、带 setup 前置）。**2026-10-16 改判衍生**：做了自己的版本 `cwl-router`（原名 `cwl-ask`，2026-12-01 改名）——地图不会跟着技能挂载走，仓外需要它；`PHASE-BOUNDARIES.md` 的五选项已收入其简版 |
 | `grill-me` | 冗余：`cwl-grilling` 模型可触发即手工可打；仓库场景已有 `cwl-grill-with-docs` |
 
 ### 2026-10-16 追加（worktree 禁用改判）

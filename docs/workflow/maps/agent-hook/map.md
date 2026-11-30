@@ -10,7 +10,7 @@
 - 每个会话先看：`cwl-research`（钩子的事实边界由它查）；拿不准时 `cwl-grilling` + `cwl-domain-modeling`。
 - **钩子事实基线**：CLI 2.1.283 / VS Code 扩展 2.1.327 的内嵌注册表，见 [`research/cc-hook-facts.md`](research/cc-hook-facts.md)。公开文档在本机被网络门禁挡住，未能对照；升级 Claude Code 后复核。
 - 本图**把执行也纳入**：`跑通最小闭环` 与 `安装与自启` 是 task 票，不只是决策。
-- 日常操作收进了技能 [`cwl-pet`](../../../workflow/cwl-pet/SKILL.md)：看状态、重启、关闭、改阈值与话术、装或卸钩子、不生效时按序排查。
+- 日常操作收进了技能 [`cwl-pet`](../../../../workflow/cwl-pet/SKILL.md)：看状态、重启、关闭、改阈值与话术、装或卸钩子、不生效时按序排查。
 - **当前进度（2026-11-20）**：`agent-hook/` 已落成并跑通端到端；只剩 `08` 的真实会话人工验收（装钩子 → 重启会话 → 只读长任务里观察）。
 - 固定偏好（画图前已与你逐条确认）：
   - 布局：`agent-hook/hooks/`（发送端）+ `agent-hook/pet/`（桌宠 app）同仓同目录，与 `workflow/`、`docs/` 并列；桌宠有自己的 `package.json`。

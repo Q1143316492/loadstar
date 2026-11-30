@@ -5,7 +5,7 @@
 ## 与 `workflow/` 的区别
 
 - **不参与同步**：`cwl-sync` 只认 `workflow/cwl-*/`，这里的东西不会装到任何技能目录，也不会出现在 README 的技能表里。
-- **不再被引用**：`cwl-ask` 的路线图与速查、`docs/workflow-map.md` 的索引都不再指向这里。留在这儿的技能，等于从工作流里下线。
+- **不再被引用**：`cwl-router` 的分组表、`docs/workflow-map.md` 的索引都不再指向这里。留在这儿的技能，等于从工作流里下线。
 
 ## 恢复
 
@@ -15,7 +15,7 @@
 git mv archive/cwl-<名字> workflow/cwl-<名字>
 ```
 
-然后更新 `README.md` 技能表、`docs/workflow-map.md`、`workflow/cwl-ask/SKILL.md`（路线图 + 速查 + 对应小节）。
+然后更新 `README.md` 技能表、`docs/workflow-map.md`、`workflow/cwl-router/SKILL.md`（对应分组加一行）。
 
 ## 删除
 

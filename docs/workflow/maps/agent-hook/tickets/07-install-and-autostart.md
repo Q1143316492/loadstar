@@ -28,7 +28,7 @@
 
 | 选择 | 采用 | 产出 |
 |---|---|---|
-| 低完整性目录 | 用户手动修一次目录标签（已于 2026-11-20 完成，Medium） | [`agent-hook/README.md`](../../../../agent-hook/README.md) 第 1 步 |
+| 低完整性目录 | 用户手动修一次目录标签（已于 2026-11-20 完成，Medium） | [`agent/README.md`](../../../../../agent/README.md) 第 1 步 |
 | 自启机制 | 启动文件夹快捷方式（`shell:startup`） | `pet/launch.vbs` + README 第 4 步 |
 | 脚本运行时 | Node（本机 v24） | `hooks/claude-code-hook.js` |
 | 安装方式 | `install.js` 幂等合并 + 备份 | `hooks/install.js` |

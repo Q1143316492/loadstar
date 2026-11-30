@@ -1,14 +1,14 @@
 # lodestar
 
-自己的 AI 编码工作流技能库：27 个技能，覆盖「想法 → 计划 → 实现 → 评审 → 交付」，以及盘问、调试、调研、教学等旁路。
+自己的 AI 编码工作流技能库：覆盖「想法 → 计划 → 实现 → 评审 → 交付」，以及盘问、调试、调研、教学等旁路。
 
-装上之后手打 `/cwl-ask`：说不清该用哪个，就把处境说给它听。
+装上之后手打 `/cwl-router`：说不清该用哪个，就把处境说给它听。
 
 ## 来自哪里
 
 - **主体**：[mattpocock/skills](https://github.com/mattpocock/skills)（`@ 49dd158`，原样导入基线见提交 `010369f`），之后做了中译与本地化——去掉 tracker 依赖，规划产物写本地 `docs/workflow/specs/`。
 - **外来技能**：`cwl-show-me` 来自 [humanlayer/skills](https://github.com/humanlayer/skills)（已译，并另配 HTML 模板；`cwl-pr` 的 Summary 视觉菜单亦取自该技能）。
-- **自写**：`cwl-ask`、`cwl-debug-mode`、`cwl-direct`、`cwl-doc-writing`（据 pstack `unslop` 与 OpenSpec `writing.md` 合并）、`cwl-pet`（配套 `agent/` 桌宠）。
+- **自写**：`cwl-router`、`cwl-debug-mode`、`cwl-direct`、`cwl-docs-write`（据 pstack `unslop` 与 OpenSpec `writing.md` 合并）、`cwl-pet`（配套 `agent/` 桌宠）。
 - **参考存档**：[`reference/`](reference/) 存着四套上游库的只读快照（mattpocock / openspec / superpowers / poteto-plugins，版本 pin 见其 [`README.md`](reference/README.md)），供取材用。poteto 那份已裁剪，只留 41 篇与通用工作流相关的技能。
 
 装在别处之前先知道：`agent/server/wo-agent/` 是一个 **git submodule**（上游 `Q1143316492/wo-agent` 的 `lodestar` 分支）。克隆本仓库要用 `--recursive`，已有的克隆补一次：
@@ -31,7 +31,7 @@ git submodule update --init --recursive
 
 不想重复同步、想跟着本仓库实时更新时，用符号链接或目录联接代替复制（Windows 目录联接的注意事项见 [`docs/upstream-mirror.md`](docs/upstream-mirror.md)）。
 
-装完手打 `/cwl-ask` 验证：它应该能根据你的处境指到一个具体技能。
+装完手打 `/cwl-router` 验证：它应该能根据你的处境指到一个具体技能。
 
 ## 技能
 
@@ -39,7 +39,7 @@ git submodule update --init --recursive
 
 | 技能 | 是什么 | 怎么调 |
 |---|---|---|
-| [`cwl-ask`](workflow/cwl-ask/SKILL.md) | 路由器：拿不准用哪个，说处境，它指路（也可能说「什么都不用」） | 手打 |
+| [`cwl-router`](workflow/cwl-router/SKILL.md) | 路由器：拿不准用哪个，说处境，它指路（也可能说「什么都不用」） | 手打 |
 | [`cwl-direct`](workflow/cwl-direct/SKILL.md) | 范围明确的任务：读项目约定 → 写一份一次性清单（要做 / 验收）→ 直接做成正式实现；不需要盘问与计划 | 手打 |
 | [`cwl-grill-with-docs`](workflow/cwl-grill-with-docs/SKILL.md) | 盘问澄清想法；边盘边产出词汇表与 ADR | 手打 |
 | [`cwl-to-plan`](workflow/cwl-to-plan/SKILL.md) | 把对话综合成 spec + 曳光弹 ticket，写入 `docs/workflow/specs/<slug>/` | 手打 |
@@ -53,11 +53,14 @@ git submodule update --init --recursive
 | [`cwl-maintain-verification-skill`](workflow/cwl-maintain-verification-skill/SKILL.md) | 保养验证手册：每功能从源码覆盖一遍、实跑一遍，区分漂移与回归 | 手打 |
 | [`cwl-create-formal-verification-skill`](workflow/cwl-create-formal-verification-skill/SKILL.md) | 找出「承诺最重、测试最够不着」的代码，选合适的验证工具验一条性质，产物落 `docs/workflow/formal/<名字>/` | 手打 |
 | [`cwl-maintain-formal-verification-skill`](workflow/cwl-maintain-formal-verification-skill/SKILL.md) | 代码变了之后把形式化验证拉回同步：判漂移还是真 bug，管 sync commit | 手打 |
+| [`cwl-statechart`](workflow/cwl-statechart/SKILL.md) | 检查「在状态之间移动」的系统的 TLA+ 模型并画成 Mermaid 状态图；报告给出到达每个违规节点的最短路径 | 手打 |
 | [`cwl-wayfinder`](workflow/cwl-wayfinder/SKILL.md) | 大块迷雾努力：把决策 ticket 画成地图逐张解决，出口并入 `cwl-to-plan` | 手打 |
 | [`cwl-wayfinder-map-view`](workflow/cwl-wayfinder-map-view/SKILL.md) | 把一张 wayfinder 地图画成一页路线图（谁挡着谁、现在做哪张），输出到系统临时目录 | 手打 |
 | [`cwl-debug-mode`](workflow/cwl-debug-mode/SKILL.md) | 调试模式：提假设 → 用项目日志插桩 → 复现取证 → 定点修复 → 清场 | 手打 |
 | [`cwl-research`](workflow/cwl-research/SKILL.md) | 后台查一手来源（文档、源码），写一份带引用的 Markdown 笔记 | 模型可触发 |
 | [`cwl-improve-codebase-architecture`](workflow/cwl-improve-codebase-architecture/SKILL.md) | 扫描「加深机会」→ 生成 HTML 报告 → 选中后进盘问回路 | 手打 |
+| [`cwl-docs-audit`](workflow/cwl-docs-audit/SKILL.md) | 审计文档：跑机械检查（死链、缺失路径、陈旧差）→ 按模式核对语义漂移 → 按主题分组出临时报告；只读，可审单稿 | 手打 |
+| [`cwl-docs-revise`](workflow/cwl-docs-revise/SKILL.md) | 按报告修订文档：事实直接改并给 diff，结构先提案，删除单独确认；按内容命名落位、维护 `INDEX.md` | 手打 |
 | [`cwl-code-tour`](workflow/cwl-code-tour/SKILL.md) | 按模块逐站读一个陌生代码库：给出每个模块的接口，说明这几行承诺背后撑着多少行为 | 手打 |
 | [`cwl-prototype`](workflow/cwl-prototype/SKILL.md) | 一次性原型回答设计问题（逻辑 / 状态模型，或 UI 该长什么样） | 模型可触发 |
 | [`cwl-handoff`](workflow/cwl-handoff/SKILL.md) | 把会话压成交接文档（写系统临时目录），供下个会话拾起 | 手打 |
@@ -69,7 +72,7 @@ git submodule update --init --recursive
 | [`cwl-codebase-design`](workflow/cwl-codebase-design/SKILL.md) | 深模块词汇：模块 / 接口 / 深度 / 接缝 / 适配器 / 杠杆 / 局部性 | 模型可触发 |
 | [`cwl-writing-for-agents`](workflow/cwl-writing-for-agents/SKILL.md) | 给 agent 写文档（技能、`AGENTS.md`）的参考 | 模型可触发 |
 | [`cwl-show-me`](workflow/cwl-show-me/SKILL.md) | 用图与代码形状草图把当前话题画出来 | 手打 |
-| [`cwl-doc-writing`](workflow/cwl-doc-writing/SKILL.md) | 写文档前先读：结构让读者扫得到答案，措辞去掉空话 | 手打 |
+| [`cwl-docs-write`](workflow/cwl-docs-write/SKILL.md) | 写文档前先读：先按模式定骨架（见 `DOC-MODES.md`），再让结构扫得到答案、措辞去掉空话 | 手打 |
 | [`cwl-sync`](workflow/cwl-sync/SKILL.md) | 从远端技能库拉最新版本，平铺覆盖到项目级 / 用户级技能目录（先删后换） | 手打 |
 | [`cwl-pet`](workflow/cwl-pet/SKILL.md) | 桌宠预警的日常操作：看状态、重启、关闭、改阈值与话术、装或卸 Claude Code 钩子 | 手打 |
 

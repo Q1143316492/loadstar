@@ -2,9 +2,9 @@
 
 `workflow/` 技能的索引：谁先谁后、谁被谁调用、哪些还欠着。
 
-状态：**✓ 已实现**（27 个，中译 + 本地化完成，可用）· **⏳ 暂缓**（2 个，条件到了再搬）· **❌ 不做**（3 个，已判定不移植；判据见 [`porting-status.md`](porting-status.md)）。
+状态：**✓ 已实现**（全部见下表，中译 + 本地化完成，可用）· **⏳ 暂缓**（2 个，条件到了再搬）· **❌ 不做**（3 个，已判定不移植；判据见 [`porting-status.md`](porting-status.md)）。
 
-路线怎么连，见 [`workflow/cwl-ask/SKILL.md`](../workflow/cwl-ask/SKILL.md) 的「路线图」——那张图只此一份，这里按同一分组列每个技能的去向。
+按处境找技能，见 [`workflow/cwl-router/SKILL.md`](../workflow/cwl-router/SKILL.md) 的主线表；这里按技能列它的去向。
 
 ## 主干：idea → ship
 
@@ -24,6 +24,7 @@
 | `cwl-maintain-verification-skill` | ✓ | 移植上游同名技能：定位目标 → 索引卫生 → 源码普查 → 对账 → 实跑 → 分诊，给出 clean / changed / blocked。编辑范围限于 `docs/workflow/verify/<名字>/`，产品代码不动 |
 | `cwl-create-formal-verification-skill` | ✓ | 移植上游同名技能，六节：从代码里选目标（承诺 / 伤到用户 / 测试够不着，选最强的那个）→ 让问题选工具（TLA+ 只是模型检查那一格的默认）→ 什么算好（七条）→ 生成项目本地验证技能（四件可判断的事 + 覆盖记录 + sync commit）→ 交接前先证明它 → 交接。产物落 `docs/workflow/formal/<名字>/`，与驱动手册分开。本地没有 `statechart`，改为直接用 TLC 读结果 |
 | `cwl-maintain-formal-verification-skill` | ✓ | 移植上游同名技能：四种结局（in sync / updated / bug / blocked）、四类改动判定、从代码更新不从结果更新、重跑判定、更新 sync commit。核心命题是「旧描述上的通过最危险」 |
+| `cwl-statechart` | ✓ | 检查「在状态之间移动」的系统的 TLA+ 模型（产品流程、协议、服务），画成 Mermaid 状态图；报告给出到达每个违反规则节点的最短路径 |
 | `implement-spec` | ❌ | 整份 spec 并行实现（每票一个 worktree）——游戏项目禁用 worktree，核心机制不可用，不移植 |
 
 ## 匝道：先产生工作，再并入主干
@@ -40,6 +41,8 @@
 | 技能 | 状态 | 做什么 |
 |---|---|---|
 | `cwl-improve-codebase-architecture` | ✓ | 扫描「加深机会」→ 生成 HTML 报告（写系统临时目录，不进仓）→ 选中后进盘问回路；候选可并入 `cwl-grill-with-docs` |
+| `cwl-docs-audit` | ✓ | 自写：文档审计。对给定子目录跑 `check_docs.py`（P0 死链与结构、P1 陈旧差只警告、P2 路径只记录），再按 `DOC-MODES.md` 核对语义漂移，按主题分组出临时报告；只读。另含单篇审（全新上下文子智能体按 `REVIEWER.md` 逐节报） |
+| `cwl-docs-revise` | ✓ | 自写：文档修订。定文档根（向上找 `INDEX.md`）→ 事实直接改并给 diff、结构先提案、删除单独确认 → 按内容命名落位、维护 `INDEX.md`、建 `archive/` 与 `deprecated/` 的说明 |
 
 ## 旁路与随用
 
@@ -69,9 +72,9 @@
 
 | 技能 | 状态 | 做什么 |
 |---|---|---|
-| `cwl-ask` | ✓ | 路由器：按处境指路（形制参考上游 `ask-matt`；会话边界五选项收入简版） |
+| `cwl-router` | ✓ | 路由器：按处境指路，分主线 / 卡住时 / 保养 / 随手 / 底层五组（形制参考上游 `ask-matt`；会话边界五选项收入简版） |
 | `cwl-direct` | ✓ | 范围明确的任务：先读项目约定，然后直接动手，一次做成正式可用的实现；短板收尾点名，范围变大就升级回主流程 |
-| `cwl-doc-writing` | ✓ | 写文档的规范：结构让读者扫得到答案，措辞去掉 AI 腔（据 pstack `unslop` 与 OpenSpec `writing.md` 合并） |
+| `cwl-docs-write` | ✓ | 写文档的规范：先按六种模式定骨架（`DOC-MODES.md`），再管结构与措辞；据 pstack `unslop` 与 OpenSpec `writing.md` 合并。结构与措辞、模式骨架由它统一定义，审计与修订按指针读 |
 | `cwl-show-me` | ✓ | 用图、代码形状草图把当前话题画出来；HTML 视觉件从 `TEMPLATE.html` 起步（上游原文，已译；模板为自加，风格对齐架构巡检报告） |
 | `cwl-sync` | ✓ | 从远端技能库拉最新版本，平铺覆盖到项目级 / 用户级技能目录；旧的 `cwl-*` 先删后换，其他技能不动 |
 | `cwl-pet` | ✓ | 桌宠预警（`agent/`）的日常操作：查状态、重启、关闭、改阈值与话术、装或卸 Claude Code 钩子、钩子不生效时按序排查 |

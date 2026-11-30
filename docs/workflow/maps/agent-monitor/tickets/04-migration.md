@@ -9,7 +9,7 @@
 3. 判定逻辑从 pet 移到 `agent/server/`（按 03 票的结论）。
 4. 改所有写死的路径：`cwl-pet` 技能里的命令与链接、`agent-hook/README.md`、`hooks/install.js` 生成的钩子命令——**已经写进用户 `~/.claude/settings.json` 的那五条要重装**。
 5. 更新 lodestar 的 `README.md` 与 `docs/workflow-map.md`。
-6. 处理旧地图 [`agent-hook`](../agent-hook/map.md)：路径失效，标为归档或就地更新；它那张「跑通最小闭环」票的归属要说明。
+6. 处理旧地图 [`agent-hook`](../../agent-hook/map.md)：路径失效，标为归档或就地更新；它那张「跑通最小闭环」票的归属要说明。
 7. 确认 `cwl-sync` 不受影响（它只碰 `workflow/cwl-*`）。
 
 做完记下：新路径、重装钩子的命令、还有什么没迁（例如 `pet/logs/` 与 `pet/state/` 这类运行时目录）。

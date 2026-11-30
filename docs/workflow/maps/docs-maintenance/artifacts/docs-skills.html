@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文档维护三件套：审计、修订、写作</title>
+<style>
+  :root {
+    --stone-50:  #fafaf9;
+    --stone-100: #f5f5f4;
+    --stone-200: #e7e5e4;
+    --stone-400: #a8a29e;
+    --stone-500: #78716c;
+    --stone-600: #57534e;
+    --ink:       #0f172a;
+
+    --emerald-600: #059669;
+    --emerald-700: #047857;
+    --emerald-50:  #ecfdf5;
+    --amber-700:   #92400e;
+    --amber-50:    #fffbeb;
+    --amber-600:   #d97706;
+    --red-600:     #dc2626;
+
+    --sans: ui-sans-serif, system-ui, "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    --serif: ui-serif, Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--stone-50); color: var(--ink);
+    font: 14px/1.7 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1024px; margin: 0 auto; padding: 56px 32px 88px; }
+
+  .eyebrow {
+    margin: 0 0 14px; font-size: 11px;
+    letter-spacing: .16em; text-transform: uppercase; color: var(--stone-400);
+  }
+  h1 {
+    margin: 0 0 14px; max-width: 24ch;
+    font: 600 32px/1.32 var(--serif); letter-spacing: -.01em;
+  }
+  .lede { margin: 0; max-width: 62ch; font-size: 15px; color: var(--stone-600); }
+  .lede b { color: var(--ink); font-weight: 600; }
+
+  .stats {
+    display: flex; flex-wrap: wrap; gap: 40px;
+    margin: 34px 0 34px; padding: 24px 0;
+    border-top: 1px solid var(--stone-200); border-bottom: 1px solid var(--stone-200);
+  }
+  .stats div b {
+    display: block; font: 600 30px/1.1 var(--serif);
+    font-variant-numeric: tabular-nums;
+  }
+  .stats div:first-child b { color: var(--emerald-600); }
+  .stats div span { font-size: 12px; color: var(--stone-500); }
+
+  section { margin-bottom: 44px; }
+  h2 {
+    margin: 0 0 16px; font-size: 12px; font-weight: 600;
+    letter-spacing: .16em; text-transform: uppercase; color: var(--stone-500);
+  }
+  .card {
+    margin-bottom: 14px; padding: 22px 24px;
+    background: #fff; border: 1px solid var(--stone-200); border-radius: 8px;
+  }
+  .card > :first-child { margin-top: 0; }
+  .card > :last-child { margin-bottom: 0; }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .badge { padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .badge.go   { background: var(--emerald-50); color: var(--emerald-700); }
+  .badge.wait { background: var(--amber-50);   color: var(--amber-700); }
+  .badge.flat { background: var(--stone-100);  color: var(--stone-600); }
+
+  .meta-line {
+    margin-bottom: 14px; font: 12px/1.6 var(--mono); color: var(--stone-600);
+  }
+  .point { margin: 0 0 6px; font-size: 14px; }
+  .point b { color: var(--emerald-700); font-weight: 600; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+  .chips li {
+    padding: 3px 9px; border-radius: 4px; font-size: 12px;
+    color: var(--stone-600); background: var(--stone-100);
+  }
+
+  pre.tree {
+    margin: 0; overflow-x: auto; white-space: pre;
+    font: 12px/1.85 var(--mono); color: var(--stone-600);
+  }
+  pre.tree .a { color: var(--emerald-700); font-weight: 600; }
+  pre.tree .d { color: var(--red-600); }
+  pre.tree .c { color: var(--stone-400); }
+  code {
+    padding: 1px 5px; border-radius: 3px; font: 12.5px var(--mono);
+    background: var(--stone-100); color: var(--ink);
+  }
+
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .pair h3 {
+    margin: 0 0 6px; font-size: 11px; font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--stone-500);
+  }
+  .pair .to h3 { color: var(--emerald-700); }
+  .pair p { position: relative; margin: 0 0 5px; padding-left: 13px; font-size: 13.5px; }
+  .pair .from p::before { content: "−"; position: absolute; left: 0; color: var(--stone-400); }
+  .pair .to   p::before { content: "+"; position: absolute; left: 0; color: var(--emerald-700); }
+
+  .adr {
+    margin-top: 14px; padding: 10px 14px;
+    background: var(--amber-50); border-left: 3px solid var(--amber-600);
+    border-radius: 4px; font-size: 13px; color: var(--amber-700);
+  }
+
+  /* 流水线 */
+  .flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 0; align-items: stretch; }
+  .flow .step { padding: 18px 18px 16px; background: #fff; border: 1px solid var(--stone-200); border-radius: 8px; }
+  .flow .step h4 { margin: 0 0 6px; font: 600 13px/1.4 var(--mono); color: var(--ink); }
+  .flow .step p { margin: 0; font-size: 12.5px; color: var(--stone-600); }
+  .flow .arrow {
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 10px; color: var(--stone-400); font-size: 18px;
+  }
+  .flow .step.rules { background: var(--emerald-50); border-color: #a7f3d0; }
+  .flow .step.rules h4 { color: var(--emerald-700); }
+
+  .note { margin: 10px 0 0; font-size: 12.5px; color: var(--stone-500); }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 36px 18px 64px; }
+    h1 { font-size: 25px; }
+    .stats { gap: 24px; }
+    .pair { grid-template-columns: 1fr; gap: 20px; }
+    .flow { grid-template-columns: 1fr; gap: 10px; }
+    .flow .arrow { padding: 2px 0; transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">文档维护三件套 · 2026-12-01 · main（未提交）</p>
+    <h1>三个技能，一条流水线：查漂移、按报告改、按规则写</h1>
+    <p class="lede">都是<b>手打调用</b>，不做后台维护。规则只有一处：写作技能；审计和修订按指针读它，各自不复制。</p>
+  </header>
+
+  <div class="stats">
+    <div><b>3</b><span>个技能</span></div>
+    <div><b>768</b><span>行正文与脚本</span></div>
+    <div><b>19</b><span>项夹具测试全过</span></div>
+    <div><b>0</b><span>本仓 P0 遗留</span></div>
+  </div>
+
+  <section>
+    <h2>它们怎么接起来</h2>
+    <article class="card">
+      <div class="flow">
+        <div class="step">
+          <h4>cwl-docs-audit</h4>
+          <p>只读。给一个子目录，跑检查脚本、核对说法、按主题出报告。<b>工作区零改动。</b></p>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step">
+          <h4>cwl-docs-revise</h4>
+          <p>按报告改：事实直接改并给 diff，结构先提案，删除单独确认；按内容命名落位，维护 <code>INDEX.md</code>。</p>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step rules">
+          <h4>cwl-docs-write</h4>
+          <p>规则权威：结构、六种模式骨架、措辞。写之前读，改的时候按它判断。</p>
+        </div>
+      </div>
+      <p class="note">写作技能的箭头是反馈回路，不是第三步：审计与修订都按指针读它。</p>
+    </article>
+  </section>
+
+  <section>
+    <h2>它维护哪些东西</h2>
+
+    <article class="card">
+      <div class="badges">
+        <span class="badge go">规则</span>
+        <span class="badge flat">cwl-docs-write</span>
+      </div>
+      <div class="meta-line">workflow/cwl-docs-write/SKILL.md（110 行）+ DOC-MODES.md（118 行）</div>
+      <p class="point"><b>六种文档模式，各有最小骨架。</b>先定模式再排节，一份文档只服务一个模式。</p>
+      <ul class="chips">
+        <li>现状参考：系统现在是什么样</li>
+        <li>操作指南：照着做完一件事</li>
+        <li>决策记录：为什么这么定（含 ADR）</li>
+        <li>过程记录：去哪、定了什么、剩什么</li>
+        <li>术语表：一个概念一个名字</li>
+        <li>索引：入口与台账</li>
+      </ul>
+    </article>
+
+    <article class="card">
+      <div class="badges">
+        <span class="badge go">审计</span>
+        <span class="badge flat">cwl-docs-audit</span>
+        <span class="badge flat">Python 标准库</span>
+      </div>
+      <div class="meta-line">SKILL.md（75 行）+ check_docs.py（358 行）+ REVIEWER.md + 19 项测试</div>
+      <p class="point"><b>脚本查机械事实，人读的部分查语义漂移。</b></p>
+<pre class="tree">P0  链接与图片缺失、空链接、标题跳级与重复      <span class="c"># 已核实，退出码 1</span>
+    npm script、Make 目标不存在                  <span class="c"># 有 manifest 才查</span>
+P1  文档比它引用的文件旧超过 30 天              <span class="c"># 只警告</span>
+P2  反引号里的疑似仓库路径                      <span class="c"># 只记录，配白名单</span></pre>
+      <p class="note">报告写系统临时目录，不落仓——报告自己会变成下一轮要清理的沉积。</p>
+    </article>
+
+    <article class="card">
+      <div class="badges">
+        <span class="badge go">修订</span>
+        <span class="badge flat">cwl-docs-revise</span>
+      </div>
+      <div class="meta-line">SKILL.md（55 行）</div>
+      <p class="point"><b>三档权限，按风险分。</b></p>
+      <ul class="chips">
+        <li>直接改：失效路径、链接、版本，改完给 diff</li>
+        <li>先提案：合并、拆分、重写、归档、废弃</li>
+        <li>单独确认：删除文件</li>
+      </ul>
+      <p class="note" style="margin-top:12px">两处停车位：<code>archive/</code>（还有价值但没整理好）、<code>deprecated/</code>（大概率能删但没想好搬哪去）。都不作日常参考。</p>
+    </article>
+  </section>
+
+  <section>
+    <h2>在本仓测过了吗</h2>
+    <article class="card">
+      <div class="badges">
+        <span class="badge go">测过</span>
+        <span class="badge wait">一处仍待定</span>
+      </div>
+      <div class="pair">
+        <div class="from">
+          <h3>试点首跑</h3>
+          <p>34 条 P0，其中 30 条是脚本自己的误报</p>
+          <p>4 条真漂移：链接指向已搬走的 <code>agent-hook/</code></p>
+          <p>语义漂移：技能计数写着 27，实际 36</p>
+          <p>cwl-statechart 三处索引都没登记</p>
+        </div>
+        <div class="to">
+          <h3>修完之后</h3>
+          <p>164 份文档扫描：P0 = 0</p>
+          <p>夹具 19/19 通过（含误报回归用例）</p>
+          <p>生成的 docs/INDEX.md：17 行台账</p>
+          <p>P1 剩 1 条：upstream-mirror.md 陈旧</p>
+        </div>
+      </div>
+      <div class="adr">upstream-mirror.md 在索引里标了「待整理」，没归档也没删——提议归档后等你点头。另外两处 P2 误报（教学译文里的示例路径）按设计不进报告。</div>
+    </article>
+  </section>
+
+  <section>
+    <h2>这一轮顺带产出的</h2>
+    <article class="card">
+<pre class="tree">docs/
+├── <span class="a">INDEX.md</span>                          <span class="c"># 台账：一行一份，链接 / 一句话 / 模式 / 状态</span>
+├── workflow/
+│   ├── <span class="a">maps/docs-maintenance/</span>         <span class="c"># 决策地图 9 张票 + 2 份研究笔记</span>
+│   └── <span class="a">specs/docs-maintenance/</span>        <span class="c"># spec + 5 张曳光弹 ticket</span>
+workflow/
+├── <span class="a">cwl-docs-write/</span>                    <span class="c"># 由 cwl-doc-writing 改名升级</span>
+├── <span class="a">cwl-docs-audit/</span>                    <span class="c"># 新建</span>
+└── <span class="a">cwl-docs-revise/</span>                   <span class="c"># 新建</span></pre>
+    </article>
+  </section>
+
+</div>
+</body>
+</html>

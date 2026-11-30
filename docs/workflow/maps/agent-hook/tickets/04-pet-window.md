@@ -20,7 +20,7 @@
 
 ## 答案
 
-原型位于 [`agent-hook/pet/`](../../../../agent-hook/pet/)，三态渲染截图：`../artifacts/pet-idle.png`、`../artifacts/pet-working.png`、`../artifacts/pet-alert.png`（由原型自带的 `--shot=` 输出）。
+原型位于 [`agent/client/pet/`](../../../../../agent/client/pet/)，三态渲染截图：`../artifacts/pet-idle.png`、`../artifacts/pet-working.png`、`../artifacts/pet-alert.png`（由原型自带的 `--shot=` 输出）。
 
 ### 已跑通
 
