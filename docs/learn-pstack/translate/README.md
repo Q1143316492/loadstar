@@ -5,6 +5,8 @@
 ## 已有译文
 
 - `02-poteto-mode.md` —— `pstack/skills/poteto-mode`（只译 `SKILL.md`，16 份 `playbooks/` 未译）
+- `playbook-refactoring.md` —— `pstack/skills/poteto-mode/playbooks/refactoring.md`（「行为不变、只改结构」的改动流程）
+- `playbook-perf-issue.md` —— `pstack/skills/poteto-mode/playbooks/perf-issue.md`（先量后改、按基线比对性能）
 - `22-never-block-on-the-human.md` —— `pstack/skills/principle-never-block-on-the-human`
 - `25-interrogate.md` —— `pstack/skills/interrogate`（含附录：`references/reviewer-prompt.md` 译文）
 - `27-how.md` —— `pstack/skills/how`（只译 `SKILL.md`，`references/` 未译）
