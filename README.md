@@ -66,6 +66,7 @@ git submodule update --init --recursive
 | [`cwl-handoff`](workflow/cwl-handoff/SKILL.md) | 把会话压成交接文档（写系统临时目录），供下个会话拾起 | 手打 |
 | [`cwl-teach`](workflow/cwl-teach/SKILL.md) | 多会话教学：把当前目录当有状态的教学工作区，一节课一个 HTML | 手打 |
 | [`cwl-wait-what`](workflow/cwl-wait-what/SKILL.md) | 上一条没跟上：重讲一遍——先给结论，再补上没说出的前提 | 手打 |
+| [`cwl-what-are-you-even-doing`](workflow/cwl-what-are-you-even-doing/SKILL.md) | 用户质疑时停下来：用户的目标、为什么被反复纠正、下一阶段做什么，等你确认再动手 | 手打 |
 | [`cwl-grilling`](workflow/cwl-grilling/SKILL.md) | 设计树盘问（被 `cwl-grill-with-docs` 等调用） | 模型可触发 |
 | [`cwl-domain-modeling`](workflow/cwl-domain-modeling/SKILL.md) | 建立、打磨领域词汇表（`docs/workflow/GLOSSARY.md`）与 ADR | 模型可触发 |
 | [`cwl-tdd`](workflow/cwl-tdd/SKILL.md) | 红 → 绿循环的参照：好测试、接缝、反模式 | 模型可触发 |

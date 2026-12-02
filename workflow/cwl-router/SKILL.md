@@ -66,6 +66,7 @@ disable-model-invocation: true
 - `cwl-handoff` —— 要携带上下文时换会话、换人、中途分叉
 - `cwl-show-me` —— 换个呈现：图、调用树、代码形状草图
 - `cwl-wait-what` —— 重讲没懂的那一条：先结论，再补前提
+- `cwl-what-are-you-even-doing` —— 用户质疑时停下来：目标、反复被纠正的原因、下一阶段怎么做
 - `cwl-teach` —— 跨多次会话学一个主题，一节课一个 HTML
 - `cwl-correct` —— 把 agent 反复犯的错变成架构、类型、检查，不留在文档里
 - `cwl-sync` —— 把本机技能同步成技能库最新版
