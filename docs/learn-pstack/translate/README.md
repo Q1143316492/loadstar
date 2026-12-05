@@ -8,7 +8,7 @@
 - `playbook-refactoring.md` —— `pstack/skills/poteto-mode/playbooks/refactoring.md`（「行为不变、只改结构」的改动流程）
 - `playbook-perf-issue.md` —— `pstack/skills/poteto-mode/playbooks/perf-issue.md`（先量后改、按基线比对性能）
 - `22-never-block-on-the-human.md` —— `pstack/skills/principle-never-block-on-the-human`
-- `25-interrogate.md` —— `pstack/skills/interrogate`（含附录：`references/reviewer-prompt.md` 译文）
+- `25-interrogate.md` —— `pstack/skills/interrogate`（含全部四份 `references/` 译文：reviewer-prompt、rubric、lead-judgment、code-quality-review）
 - `27-how.md` —— `pstack/skills/how`（只译 `SKILL.md`，`references/` 未译）
 - `28-why.md` —— `pstack/skills/why`（只译 `SKILL.md`，`references/` 未译）
 - `30-show-me-your-work.md` —— `pstack/skills/show-me-your-work`（含附录：决策日志表头与 `scripts/log.sh`）
