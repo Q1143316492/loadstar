@@ -7,6 +7,7 @@
 | 文档 | 一句话 | 模式 | 状态 |
 |---|---|---|---|
 | [porting-status.md](porting-status.md) | mattpocock 38 个上游技能逐个的移植去向 | 过程记录 | 已整理 |
+| [review-comparison.md](review-comparison.md) | 评审流程给执行评审的 AI 下了哪些指令：看什么、怎么报、不报什么、谁定夺 | 对照 | 已整理 |
 | [prose-quality-sources.md](prose-quality-sources.md) | 文档文风的素材来源与摘录 | 现状参考 | 待整理 |
 | [upstream-mirror.md](upstream-mirror.md) | DSH 技能发现规则的实测记录 | 过程记录 | 待整理 |
 | [workflow-map.md](workflow-map.md) | 技能库的分组索引：主干、匝道、保养、旁路、底层 | 索引 | 已整理 |
