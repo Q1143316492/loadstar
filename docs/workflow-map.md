@@ -15,7 +15,7 @@
 | `cwl-grill-with-docs` | ✓ | 盘问澄清想法；边盘边把术语写进词汇表、把决策落成 ADR（调 `cwl-grilling` + `cwl-domain-modeling`） |
 | `cwl-to-plan` | ✓ | 把对话综合成 spec + 曳光弹 ticket，写入 `docs/workflow/specs/<slug>/`（= 上游 `to-spec` + `to-tickets` 的合并） |
 | `cwl-implement` | ✓ | 按 ticket 实现，在约定接缝上调 `cwl-tdd`；收尾调 `cwl-code-review`；不自动提交 |
-| `cwl-code-review` | ✓ | 对固定点起的 diff 做两轴评审（标准 / Spec），并行子智能体；发现按固定字段报（严重度、位置、问题、证据、依据、建议），主审四档过滤后另存一份到临时目录。子智能体用的提示模板、品味基线、评审镜头与发现格式都在 `REVIEWER.md` |
+| `cwl-code-review` | ✓ | 对固定点起的 diff 做两轴评审（标准 / Spec）：标准轴拆正确性与结构两个子智能体、Spec 轴一个，主审合并过滤后另存一份到临时目录。材料来源、提示模板、判断标准、输出格式在 `references/` 下各一份文件；`references/LIGHT.md` 是一遍过的轻装模式 |
 | `cwl-pr` | ✓ | 走 PR 时写正文：最小视图（Summary）、前后证据（Evidence）、单行道 / 双行道与爆炸半径（Merge Danger） |
 | `cwl-retro` | ✓ | 复盘会话：提的是环境改进（导航、检查、规范），不是代码意见 |
 | `cwl-correct` | ✓ | 移植上游 `correct`：把反复犯的错按架构 → 类型 → lint → 测试 → 文档的顺序修掉，每条新检查先在真实历史错误上失败一次；维护「规则 ↔ 执行者」表 |
@@ -74,7 +74,7 @@
 |---|---|---|
 | `cwl-router` | ✓ | 路由器：按处境指路，分主线 / 卡住时 / 保养 / 随手 / 底层五组（形制参考上游 `ask-matt`；会话边界五选项收入简版） |
 | `cwl-direct` | ✓ | 范围明确的任务：先读项目约定，然后直接动手，一次做成正式可用的实现；短板收尾点名，范围变大就升级回主流程 |
-| `cwl-docs-write` | ✓ | 写文档的规范：先按六种模式定骨架（`DOC-MODES.md`），再管结构与措辞；据 pstack `unslop` 与 OpenSpec `writing.md` 合并。结构与措辞、模式骨架由它统一定义，审计与修订按指针读 |
+| `cwl-docs-write` | ✓ | 写文档的规范：先按七种模式定骨架（`DOC-MODES.md`），再管结构与措辞；据 pstack `unslop` 与 OpenSpec `writing.md` 合并。结构与措辞、模式骨架由它统一定义，审计与修订按指针读 |
 | `cwl-show-me` | ✓ | 用图、代码形状草图把当前话题画出来；HTML 视觉件从 `TEMPLATE.html` 起步（上游原文，已译；模板为自加，风格对齐架构巡检报告） |
 | `cwl-sync` | ✓ | 从远端技能库拉最新版本，平铺覆盖到项目级 / 用户级技能目录；旧的 `cwl-*` 先删后换，其他技能不动 |
 | `cwl-pet` | ✓ | 桌宠预警（`agent/`）的日常操作：查状态、重启、关闭、改阈值与话术、装或卸 Claude Code 钩子、钩子不生效时按序排查 |

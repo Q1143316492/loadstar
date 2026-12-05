@@ -48,7 +48,7 @@ disable-model-invocation: true
 
 ## 文档
 
-- `cwl-docs-write` —— 结构、六种模式骨架、措辞规则；写文档前先读
+- `cwl-docs-write` —— 结构、模式骨架、措辞规则；写文档前先读
 - `cwl-docs-audit` —— 只读审计：查死链与失效说法，按主题出报告
 - `cwl-docs-revise` —— 按报告修订、归档、按内容命名落位、维护 `INDEX.md`
 
