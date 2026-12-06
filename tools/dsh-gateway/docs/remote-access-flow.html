@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSH 远程访问：这套东西是怎么跑起来的</title>
+<style>
+  :root {
+    --stone-50:  #fafaf9;
+    --stone-100: #f5f5f4;
+    --stone-200: #e7e5e4;
+    --stone-400: #a8a29e;
+    --stone-500: #78716c;
+    --stone-600: #57534e;
+    --ink:       #0f172a;
+
+    --emerald-600: #059669;
+    --emerald-700: #047857;
+    --emerald-50:  #ecfdf5;
+    --amber-700:   #92400e;
+    --amber-50:    #fffbeb;
+    --amber-600:   #d97706;
+    --red-600:     #dc2626;
+    --blue-700:    #1d4ed8;
+    --blue-50:     #eff6ff;
+
+    --sans: ui-sans-serif, system-ui, "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    --serif: ui-serif, Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--stone-50); color: var(--ink);
+    font: 14px/1.7 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 56px 32px 88px; }
+
+  .eyebrow {
+    margin: 0 0 14px; font-size: 11px;
+    letter-spacing: .16em; text-transform: uppercase; color: var(--stone-400);
+  }
+  h1 { margin: 0 0 14px; max-width: 26ch; font: 600 32px/1.32 var(--serif); letter-spacing: -.01em; }
+  .lede { margin: 0; max-width: 66ch; font-size: 15px; color: var(--stone-600); }
+  .lede b { color: var(--ink); font-weight: 600; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 22px; font-size: 12px; color: var(--stone-600); }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .legend i { width: 18px; height: 0; border-top: 2px solid currentColor; }
+  .legend .k1 { color: var(--emerald-600); }
+  .legend .k2 { color: var(--blue-700); }
+  .legend .k3 { color: var(--stone-400); }
+
+  section { margin-bottom: 48px; }
+  h2 {
+    margin: 0 0 16px; font-size: 12px; font-weight: 600;
+    letter-spacing: .16em; text-transform: uppercase; color: var(--stone-500);
+  }
+  .card {
+    margin-bottom: 14px; padding: 22px 24px;
+    background: #fff; border: 1px solid var(--stone-200); border-radius: 8px;
+  }
+  .card > :first-child { margin-top: 0; }
+  .card > :last-child { margin-bottom: 0; }
+
+  /* ── 链路图 ───────────────────────────── */
+  .chain { display: flex; flex-direction: column; gap: 0; }
+  .hop {
+    display: grid; grid-template-columns: 76px 1fr; gap: 16px;
+    padding: 14px 0; border-bottom: 1px dashed var(--stone-200);
+  }
+  .hop:last-child { border-bottom: 0; }
+  .hop .where {
+    font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--stone-400); padding-top: 3px;
+  }
+  .hop .what b { display: block; font-size: 15px; }
+  .hop .what span { font-size: 13px; color: var(--stone-600); }
+  .hop .what code { font-size: 12px; }
+  .hop .where.srv { color: var(--blue-700); }
+  .hop .where.pc  { color: var(--emerald-700); }
+  .hop .where.tab { color: var(--stone-500); }
+
+  .arrow { padding-left: 92px; color: var(--stone-400); font-size: 12px; line-height: 1; margin: -4px 0; }
+
+  /* ── 两栏：客户端 / 服务器 ────────────── */
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .pair h3 { margin: 0 0 10px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+  .pair .to h3 { color: var(--blue-700); }
+  .pair .from h3 { color: var(--emerald-700); }
+  .pair p { margin: 0 0 7px; font-size: 13.5px; color: var(--stone-600); }
+  .pair p b { color: var(--ink); }
+
+  pre.tree {
+    margin: 0; overflow-x: auto; white-space: pre;
+    font: 12px/1.85 var(--mono); color: var(--stone-600);
+  }
+  pre.tree .a { color: var(--emerald-700); font-weight: 600; }
+  pre.tree .b { color: var(--blue-700); font-weight: 600; }
+  pre.tree .c { color: var(--stone-400); }
+  code {
+    padding: 1px 5px; border-radius: 3px; font: 12.5px var(--mono);
+    background: var(--stone-100); color: var(--ink);
+  }
+
+  /* ── 排障表 ───────────────────────────── */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--stone-200); vertical-align: top; }
+  th { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--stone-500); font-weight: 600; }
+  td:first-child { font-weight: 600; width: 30%; }
+  td code { font-size: 12px; }
+  .where-tag {
+    display: inline-block; padding: 1px 7px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .04em; white-space: nowrap;
+  }
+  .where-tag.srv { background: var(--blue-50); color: var(--blue-700); }
+  .where-tag.pc  { background: var(--emerald-50); color: var(--emerald-700); }
+  .where-tag.tab { background: var(--stone-100); color: var(--stone-600); }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .badge { padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .badge.go   { background: var(--emerald-50); color: var(--emerald-700); }
+  .badge.wait { background: var(--amber-50);   color: var(--amber-700); }
+  .badge.flat { background: var(--stone-100);  color: var(--stone-600); }
+  .meta-line { margin-bottom: 14px; font: 12px/1.6 var(--mono); color: var(--stone-600); }
+  .point { margin: 0 0 6px; font-size: 14px; }
+  .point b { color: var(--emerald-700); font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+  .chips li { padding: 3px 9px; border-radius: 4px; font-size: 12px; color: var(--stone-600); background: var(--stone-100); }
+
+  .adr {
+    margin-top: 14px; padding: 10px 14px;
+    background: var(--amber-50); border-left: 3px solid var(--amber-600);
+    border-radius: 4px; font-size: 13px; color: var(--amber-700);
+  }
+
+  @media (max-width: 820px) {
+    .wrap { padding: 36px 18px 64px; }
+    h1 { font-size: 25px; }
+    .pair { grid-template-columns: 1fr; gap: 20px; }
+    .hop { grid-template-columns: 1fr; gap: 4px; }
+    .arrow { padding-left: 0; }
+    table { font-size: 12px; }
+    td:first-child { width: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">DSH 远程访问 · 2026-12-07</p>
+    <h1>平板打开一个网址，就能用台式机上的 DSH</h1>
+    <p class="lede">
+      这套东西由三段拼起来：<b>平板的浏览器</b>、<b>阿里云服务器</b>、<b>你的台式机</b>。
+      每一段都只干一件事，出问题时先看是哪一段断了。
+    </p>
+    <div class="legend">
+      <span class="k1"><i></i>台式机：数据最终在这里</span>
+      <span class="k2"><i></i>服务器：只是中转</span>
+      <span class="k3"><i></i>平板：只负责显示</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>一次请求怎么走</h2>
+    <article class="card">
+      <div class="chain">
+
+        <div class="hop">
+          <div class="where tab">平板</div>
+          <div class="what">
+            <b>打开 <code>https://&lt;你的域名或服务器 IP&gt;</code></b>
+            <span>浏览器发 HTTPS 请求到服务器的 443 端口。此时它只知道服务器，不知道你的台式机。</span>
+          </div>
+        </div>
+        <div class="arrow">↓ TLS 在这里终止</div>
+
+        <div class="hop">
+          <div class="where srv">服务器 ①</div>
+          <div class="what">
+            <b>nginx（宿主机安装，1.24.0）</b>
+            <span>解密 HTTPS，看到请求路径，用 <code>proxy_pass</code> 转发给本机 <code>127.0.0.1:18080</code>。
+            它同时把 <code>Upgrade</code> 头带过去——DSH 的实时消息走 WebSocket，漏了这个头页面能开但不会动。</span>
+          </div>
+        </div>
+        <div class="arrow">↓ 本机回环，不出服务器</div>
+
+        <div class="hop">
+          <div class="where srv">服务器 ②</div>
+          <div class="what">
+            <b>SSH 隧道出口 <code>127.0.0.1:18080</code></b>
+            <span>这不是一个真服务，是 sshd 因为台式机连上来而开的一个「转发口」。
+            sshd 配置里 <code>GatewayPorts no</code> 保证它只绑 127.0.0.1，所以公网扫不到它。</span>
+          </div>
+        </div>
+        <div class="arrow">↓ 数据沿这条已经建立的 SSH 连接，反向送到台式机</div>
+
+        <div class="hop">
+          <div class="where pc">台式机 ①</div>
+          <div class="what">
+            <b>网关 <code>127.0.0.1:8080</code>（我们写的）</b>
+            <span>先检查你有没有登录。没登录 → 回登录页。登录了 → 读 <code>~/.dsh/.credentials.yaml</code> 里的密钥，
+            按 DSH 的算法签一个 Cookie 塞进请求，再转发给 3080。</span>
+          </div>
+        </div>
+        <div class="arrow">↓ 同一台机器，回环</div>
+
+        <div class="hop">
+          <div class="where pc">台式机 ②</div>
+          <div class="what">
+            <b>DSH Web <code>127.0.0.1:3080</code>（原版）</b>
+            <span>看到网关签的 Cookie，认为「已认证」，返回原版界面。往上是同一份 HTML/JS，
+            一个字节没改——这就是为什么平板看到的是原版。</span>
+          </div>
+        </div>
+
+      </div>
+      <div class="adr">
+        关键点：<b>网关和 DSH 都在台式机</b>，服务器只负责「让外面够得着」。所以你的会话、文件、模型配置全在台式机上，服务器上没有副本。
+      </div>
+    </article>
+  </section>
+
+  <section>
+    <h2>三段各自有什么</h2>
+    <div class="pair">
+      <div class="from">
+        <h3>台式机（Windows）</h3>
+        <p><b>DSH Web</b>：<code>127.0.0.1:3080</code>，命令行起的 <code>--profile web</code> 实例，日志在 <code>~/.dsh/web-3080.log</code></p>
+        <p><b>网关</b>：<code>127.0.0.1:8080</code>，代码在 <code>tools/dsh-gateway/</code>，登录页 + 代签 Cookie + 反代</p>
+        <p><b>SSH 隧道</b>：<code>ssh -R 18080:127.0.0.1:8080</code>，把上面的网关暴露给服务器</p>
+        <p><b>三样都要常驻</b>，目前是手动进程，重启电脑就没了（待办）</p>
+      </div>
+      <div class="to">
+        <h3>服务器（阿里云 Linux）</h3>
+        <p><b>nginx</b>：宿主机安装的 1.24.0，443 终止 TLS，反代到 18080</p>
+        <p><b>sshd</b>：接受台式机的反向隧道，开 18080</p>
+        <p><b>证书</b>：目前是自签，平板会警告（待办：换 Let's Encrypt）</p>
+        <p><b>frps</b>：闲置未用，可以忽略</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>网关到底做了什么（这是唯一我们自己写的部分）</h2>
+    <article class="card">
+      <div class="badges">
+        <span class="badge go">约 800 行 Node</span>
+        <span class="badge flat">零依赖</span>
+        <span class="badge flat">不改 DSH</span>
+      </div>
+      <pre class="tree"><span class="c">请求进来</span>
+  <span class="a">1. 解析 Cookie</span>            看有没有 <code>dshgw_session</code>
+  <span class="a">2. 验签</span>                     HMAC 对不对、有没有过期
+     ├─ 无效 ─→ <span class="c">返回登录页 / 401</span>
+     └─ 有效 ↓
+  <span class="a">3. 改写请求头</span>
+     ├─ Host  → 改成 DSH 认识的 <code>127.0.0.1:3080</code>   <span class="c">(DSH 有 Host 信任栅栏)</span>
+     ├─ Cookie → 删掉自己的，塞进代签的 <code>dsh-auth-*</code>
+     └─ Origin → 删掉                                        <span class="c">(防跨站)</span>
+  <span class="a">4. 转发到 3080</span>
+     ├─ 普通 HTTP  → 原样转，改回绝对跳转
+     └─ WebSocket  → 单独处理 Upgrade，双向管道</pre>
+      <p class="point" style="margin-top:14px"><b>为什么不用抄 token：</b>DSH 的签名密钥就存在台式机上，网关直接读它、自己签 Cookie，token 从头到尾没出现过。</p>
+    </article>
+  </section>
+
+  <section>
+    <h2>出问题，先看在哪一段</h2>
+    <article class="card">
+      <table>
+        <thead>
+          <tr><th>现象</th><th>大概位置</th><th>怎么查</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>域名/地址完全打不开</td>
+            <td><span class="where-tag srv">服务器</span> nginx 或安全组</td>
+            <td><code>curl -I https://域名</code>；服务器上 <code>ss -ltnp | grep 443</code></td>
+          </tr>
+          <tr>
+            <td>502 Bad Gateway</td>
+            <td><span class="where-tag srv">服务器</span> 18080 没通 = 隧道断了</td>
+            <td>服务器 <code>ss -ltn | grep 18080</code>，没有就是隧道断；台式机看 <code>ssh.exe</code> 是否在</td>
+          </tr>
+          <tr>
+            <td>证书警告</td>
+            <td><span class="where-tag srv">服务器</span> 用的还是自签证书</td>
+            <td>待办项：装 Let's Encrypt</td>
+          </tr>
+          <tr>
+            <td>登录页打不开 / 能开但登录失败</td>
+            <td><span class="where-tag pc">台式机</span> 网关</td>
+            <td><code>ss -ltn | grep 8080</code>；日志 <code>~/.dsh/gateway-8080.log</code></td>
+          </tr>
+          <tr>
+            <td>登录进去了但白屏、内容不动</td>
+            <td><span class="where-tag pc">台式机</span> DSH 或 WebSocket</td>
+            <td><code>ss -ltn | grep 3080</code>；日志 <code>~/.dsh/web-3080.log</code></td>
+          </tr>
+          <tr>
+            <td>网关报 403</td>
+            <td><span class="where-tag pc">台式机</span> Host 对不上</td>
+            <td><code>node src/cli.js check</code>，看 authority 是否 127.0.0.1:3080</td>
+          </tr>
+          <tr>
+            <td>重启电脑后全部失效</td>
+            <td><span class="where-tag pc">台式机</span> 三样进程都没了</td>
+            <td>待办项：开机自启（DSH Web / 网关 / 隧道）</td>
+          </tr>
+        </tbody>
+      </table>
+    </article>
+  </section>
+
+  <section>
+    <h2>文件在哪</h2>
+    <article class="card">
+<pre class="tree">D:\Workspace\
+├── <span class="a">lodestar/</span>                    <span class="c"># Git 仓库，可以公开</span>
+│   └── tools/dsh-gateway/        <span class="c"># 网关全部代码 + 模板（无 IP、无密码）</span>
+│       ├── src/server.js         <span class="c"># 上面第 1~4 步都在这里</span>
+│       ├── src/dsh-cookie.js     <span class="c"># 代签 DSH Cookie</span>
+│       ├── src/credentials.js    <span class="c"># 读 ~/.dsh 里的密钥</span>
+│       └── deploy/nginx-dsh.conf <span class="c"># 服务器 nginx 的配置模板</span>
+│
+└── <span class="b">dsh-deploy/</span>                   <span class="c"># 私有，不进 Git</span>
+    ├── servers.md                <span class="c"># IP、账号、路径、端口表</span>
+    └── start-ssh-tunnel.ps1      <span class="c"># 带真实地址的隧道脚本</span></pre>
+    </article>
+  </section>
+
+</div>
+</body>
+</html>

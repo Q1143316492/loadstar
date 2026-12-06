@@ -1,0 +1,5 @@
+# 本机凭据与运行态，不入版本管理
+config.json
+data/
+node_modules/
+*.secret
