@@ -9,7 +9,7 @@
 
 先读：
 1. <文档绝对路径>：要审的稿，全文读完再动笔。
-2. <仓库根>/workflow/cwl-docs-write/SKILL.md：结构与措辞规则。
+2. <仓库根>/workflow/cwl-docs-write/SKILL.md：骨架、排节与结构规则；<仓库根>/workflow/cwl-docs-write/PROSE.md：逐句的措辞规则。
 3. <仓库根>/workflow/cwl-docs-write/DOC-MODES.md：模式骨架，先判断这篇属于哪种模式，再按那种模式的必需节查。
 
 要求：
