@@ -2,7 +2,9 @@
 
 本文件收项目里承重的概念：一个名字定下来，代码、文档与讨论都用它。
 
-## 桌宠（`agent/`）
+## 桌宠（`lodestar-pet/agent/`）
+
+> 桌宠代码已拆到独立项目 `lodestar-pet`；本节与下一节的路径以该项目根为基准。
 
 - **配置解析**（`agent/client/pet/config.js`）：把 `pet.config.json` 读成填好默认值的唯一配置对象。判定、窗口、日志目录与钩子都向它要值，代码里不再各写一份回落数字。
 
@@ -14,7 +16,7 @@
 - **预取事实**：每轮开始前由大脑自己在工作区里查好、直接放进上下文的事实（分支、未提交改动、最近提交）。模型拿不到 `bash`，这类事实只能这样来。
 - **只读工具面**：大脑能用的工具集合只有 `read` / `grep` / `glob`。写工具不在工具表里，而不是挂上再拒绝。
 
-## wo-agent（`agent/server/wo-agent/`）
+## wo-agent（`lodestar-pet/agent/server/wo-agent/`）
 
 - **事件目录**（`src/session/catalog.py`）：会话事件类型的权威表——每种事件怎么读写、上不上表层、参与哪些计算（用量、工具配对、turn 边界）。
 - **工具失败值**（`src/tools/errors.py` 的 `ToolFailure`）：工具失败的唯一结构化表示（`code` + `message`），从抛出点一路带到执行结果、模型可见文本与 `tool/result` 日志。

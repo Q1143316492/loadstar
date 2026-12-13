@@ -8,18 +8,10 @@
 
 - **主体**：[mattpocock/skills](https://github.com/mattpocock/skills)（`@ 49dd158`，原样导入基线见提交 `010369f`），之后做了中译与本地化——去掉 tracker 依赖，规划产物写本地 `docs/workflow/specs/`。
 - **外来技能**：`cwl-show-me` 来自 [humanlayer/skills](https://github.com/humanlayer/skills)（已译，并另配 HTML 模板；`cwl-pr` 的 Summary 视觉菜单亦取自该技能）。
-- **自写**：`cwl-router`、`cwl-debug-mode`、`cwl-direct`、`cwl-docs-write`（据 pstack `unslop` 与 OpenSpec `writing.md` 合并）、`cwl-pet`（配套 `agent/` 桌宠）。
+- **自写**：`cwl-router`、`cwl-debug-mode`、`cwl-direct`、`cwl-docs-write`（据 pstack `unslop` 与 OpenSpec `writing.md` 合并）、`cwl-pet`（操作配套的桌宠项目 `lodestar-pet`，代码不在本仓库）。
 - **参考存档**：[`reference/`](reference/) 存着四套上游库的只读快照（mattpocock / openspec / superpowers / poteto-plugins，版本 pin 见其 [`README.md`](reference/README.md)），供取材用。poteto 那份已裁剪，只留 41 篇与通用工作流相关的技能。
 
-装在别处之前先知道：`agent/server/wo-agent/` 是一个 **git submodule**（上游 `Q1143316492/wo-agent` 的 `lodestar` 分支）。克隆本仓库要用 `--recursive`，已有的克隆补一次：
-
-```bash
-git clone --recursive <本仓库>
-# 或者
-git submodule update --init --recursive
-```
-
-少了这一步，桌宠的大脑起不来（它要 `agent/server/wo-agent/.venv`）。在子模块里改了东西是两步：先在子模块内提交并推送，回父仓库提交指针更新。
+桌宠的代码（Electron 窗口、Claude Code 钩子、大脑服务）连同它的验证手册、TLA+ 模型与设计记录已拆到独立项目 `lodestar-pet`。本仓库只留 `cwl-pet` 技能；克隆本仓库不再需要 `--recursive`。
 
 ## 安装
 

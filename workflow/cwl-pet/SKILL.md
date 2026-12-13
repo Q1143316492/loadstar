@@ -129,7 +129,7 @@ Get-Process electron -ErrorAction SilentlyContinue | Stop-Process -Force
 - 速问输入框右侧的 × 收回胶囊；输入为空时点别处也会收回，**有字时不会**——写了一半的问题不会被吞掉。
 - 气泡是**瞬时**的：说话时出现，到 `bubble.autoHideSeconds` 秒收起；点气泡开对话卡，点窗口空白处立刻收起。常驻的是对话卡，不是气泡。
 - 服务代码在 `PET_ROOT/../server/pet-brain/`（即 `agent/server/pet-brain/`），依赖 `agent/server/wo-agent` 的解释器与包。
-- `agent/server/wo-agent` 是 **git submodule**（上游 `Q1143316492/wo-agent` 的 `lodestar` 分支）。目录是空的时候，在 lodestar 根跑一次 `git submodule update --init --recursive`，再按 wo-agent 的 README 建 `.venv`。
+- `agent/server/wo-agent` 是可独立更新的上游仓库（`Q1143316492/wo-agent` 的 `lodestar` 分支）。目录是空的时候，在桌宠项目根跑一次 `git submodule update --init --recursive` 再按 wo-agent 的 README 建 `.venv`；若它已被拆成独立克隆，按那边的 README 更新即可。
 - 宠物启动时把它拉起，退出时带走；**挂了不会自动重启**，右键宠物有「重启大脑」「新对话」。
 - 大脑离线时对话卡顶部有红条、输入框禁用；修好后右键重启即可。
 - 需要 `DEEPSEEK_API_KEY`（或 `UTAGENT_API_KEY`）。缺 key 时服务照常起、`/health` 返回 `ready:false`，卡片会说明。
