@@ -2,7 +2,7 @@
 
 自己的 AI 编码工作流技能库：覆盖「想法 → 计划 → 实现 → 评审 → 交付」，以及盘问、调试、调研、教学等旁路。
 
-装上之后手打 `/cwl-router`：说不清该用哪个，就把处境说给它听。
+装上之后手打 `/cwl-mode`：说你的处境，它指到该用的技能，再按 cwl 的方式把活干完。每个技能做什么、文件怎么摆，见 [`workflow/cwl-mode/INDEX.md`](workflow/cwl-mode/INDEX.md)。
 
 ## 来自哪里
 
@@ -23,7 +23,7 @@
 
 不想重复同步、想跟着本仓库实时更新时，用符号链接或目录联接代替复制（Windows 目录联接的注意事项见 [`docs/upstream-mirror.md`](docs/upstream-mirror.md)）。
 
-装完手打 `/cwl-router` 验证：它应该能根据你的处境指到一个具体技能。
+装完手打 `/cwl-mode` 验证：它能按你的处境指到一个具体技能。
 
 ## 技能
 
@@ -31,7 +31,7 @@
 
 | 技能 | 是什么 | 怎么调 |
 |---|---|---|
-| [`cwl-router`](workflow/cwl-router/SKILL.md) | 路由器：拿不准用哪个，说处境，它指路（也可能说「什么都不用」） | 手打 |
+| [`cwl-mode`](workflow/cwl-mode/SKILL.md) | 工作流入口与干活方式：按环节指到该用的技能，另含阶段之间换不换窗口、原则索引、自主边界、子智能体、回复与注释写法；全量清单在 [INDEX.md](workflow/cwl-mode/INDEX.md) | 手打 |
 | [`cwl-direct`](workflow/cwl-direct/SKILL.md) | 范围明确的任务：读项目约定 → 写一份一次性清单（要做 / 验收）→ 直接做成正式实现；不需要盘问与计划 | 手打 |
 | [`cwl-grill-with-docs`](workflow/cwl-grill-with-docs/SKILL.md) | 盘问澄清想法；边盘边产出词汇表与 ADR | 手打 |
 | [`cwl-to-plan`](workflow/cwl-to-plan/SKILL.md) | 把对话综合成 spec + 曳光弹 ticket，写入 `docs/workflow/specs/<slug>/` | 手打 |

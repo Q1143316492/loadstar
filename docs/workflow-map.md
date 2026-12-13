@@ -4,7 +4,7 @@
 
 状态：**✓ 已实现**（全部见下表，中译 + 本地化完成，可用）· **⏳ 暂缓**（2 个，条件到了再搬）· **❌ 不做**（3 个，已判定不移植；判据见 [`porting-status.md`](porting-status.md)）。
 
-按处境找技能，见 [`workflow/cwl-router/SKILL.md`](../workflow/cwl-router/SKILL.md) 的主线表；这里按技能列它的去向。
+按处境找技能，见 [`workflow/cwl-mode/SKILL.md`](../workflow/cwl-mode/SKILL.md) 的「技能索引」；全量清单与文件布局见 [`workflow/cwl-mode/INDEX.md`](../workflow/cwl-mode/INDEX.md)。这里按技能列它的去向。
 
 ## 主干：idea → ship
 
