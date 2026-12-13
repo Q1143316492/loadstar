@@ -70,7 +70,6 @@ disable-model-invocation: true
 - `cwl-teach` —— 跨多次会话学一个主题，一节课一个 HTML
 - `cwl-correct` —— 把 agent 反复犯的错变成架构、类型、检查，不留在文档里
 - `cwl-sync` —— 把本机技能同步成技能库最新版
-- `cwl-pet` —— 桌宠的日常操作：状态、重启、阈值、钩子
 
 ## 底层：被引用，不用记
 
