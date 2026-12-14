@@ -26,33 +26,33 @@
 
 **核心**
 
-- [ ] **04** `principle-laziness-protocol` — 偏向删除与最小改动；警惕新抽象、新分层、信号穿透。
+- [ ] **04** `principle-laziness-protocol` — 偏向删除与最小改动；警惕新抽象、新分层、信号穿透。译文：[`translate/04-laziness-protocol.md`](translate/04-laziness-protocol.md)
 - [ ] **05** `principle-foundational-thinking` — 先定核心类型与数据结构，让下游代码变显然。
 - [ ] **06** `principle-redesign-from-first-principles` — 新需求进来时，按「它一开始就在」重设计，而不是外挂。
 - [ ] **07** `principle-subtract-before-you-add` — 先删死重、冗余校验、桩引用，再在更简的底座上加。
 - [ ] **08** `principle-minimize-reader-load` — 数「问题到答案」之间隔了几层、读者脑子里要记多少隐藏状态。
 - [ ] **09** `principle-outcome-oriented-execution` — 迁移时直奔目标架构，不为中间态写一次性兼容层。
 - [ ] **10** `principle-experience-first` — 产品/范围取舍时，选体验，少而精优于多而糙。
-- [ ] **11** `principle-exhaust-the-design-space` — 无先例的交互或架构决定：先做 2–3 个竞争原型再定。
+- [ ] **11** `principle-exhaust-the-design-space` — 无先例的交互或架构决定：先做 2–3 个竞争原型再定。译文：[`translate/11-exhaust-the-design-space.md`](translate/11-exhaust-the-design-space.md)。**2026-12-15 已移植为 [`cwl-ps-exhaust-the-design-space`](../../workflow/cwl-ps-exhaust-the-design-space/SKILL.md)**
 - [ ] **12** `principle-build-the-lever` — 别手工做，造那个能做/能证明的工具（codemod、脚本、生成器），**工具才是可复跑的产物**。
 
 **架构**
 
-- [ ] **13** `principle-boundary-discipline` — 校验集中在系统边界，内部类型可信，业务逻辑保持纯函数。
-- [ ] **14** `principle-type-system-discipline` — 让非法状态不可表示；语义原语打品牌类型；外部数据在边界解析。
+- [ ] **13** `principle-boundary-discipline` — 校验集中在系统边界，内部类型可信，业务逻辑保持纯函数。译文：[`translate/13-boundary-discipline.md`](translate/13-boundary-discipline.md)
+- [ ] **14** `principle-type-system-discipline` — 让非法状态不可表示；语义原语打品牌类型；外部数据在边界解析。译文：[`translate/14-type-system-discipline.md`](translate/14-type-system-discipline.md)
 - [ ] **15** `principle-make-operations-idempotent` — 崩溃、重启、重试后收敛到同一终态。
 - [ ] **16** `principle-migrate-callers-then-delete-legacy-apis` — 迁移调用方与删除旧 API 同一波完成，不留兼容层。
 - [ ] **17** `principle-separate-before-serializing-shared-state` — 先把共享消掉，再考虑结构化串行化。
 
 **验证**
 
-- [ ] **18** `principle-prove-it-works` — 拿**真实产物**验证：跑功能、读实际值、看 diff；不看代理指标、不看自我报告、不看「能编译」。
+- [ ] **18** `principle-prove-it-works` — 拿**真实产物**验证：跑功能、读实际值、看 diff；不看代理指标、不看自我报告、不看「能编译」。译文：[`translate/18-prove-it-works.md`](translate/18-prove-it-works.md)
 - [ ] **19** `principle-fix-root-causes` — 先复现，再一路问 why 到根因；拒绝用 nil 检查把崩溃静音。
-- [ ] **20** `principle-sequence-verifiable-units` — 把工作切成每个都终结于可验证状态的小单元，逐个验再往下。
+- [ ] **20** `principle-sequence-verifiable-units` — 把工作切成每个都终结于可验证状态的小单元，逐个验再往下。译文：[`translate/20-sequence-verifiable-units.md`](translate/20-sequence-verifiable-units.md)
 
 **委派**
 
-- [ ] **21** `principle-guard-the-context-window` — 大输出、长文件、重复读、扇出规划交给子智能体；主线程只留摘要。
+- [ ] **21** `principle-guard-the-context-window` — 大输出、长文件、重复读、扇出规划交给子智能体；主线程只留摘要。译文：[`translate/21-guard-the-context-window.md`](translate/21-guard-the-context-window.md)
 - [ ] **22** `principle-never-block-on-the-human` — 可逆的活直接做、事后给人纠偏；确认只留给不可逆动作。**这条和本仓 `cwl-direct` 的停手条件是同一问题的两种答案。** 译文：[`translate/22-never-block-on-the-human.md`](translate/22-never-block-on-the-human.md)（中英对照）
 
 **元**
@@ -61,16 +61,16 @@
 
 ## 2. 有独立技能形态的流程
 
-- [ ] **24** `skills/architect/SKILL.md` — 写代码前先定类型、签名、模块形状，实现期间人保持在回路里。与本仓「先 spec 后 ticket」互补：它只定**代码形状**，不定需求。
+- [ ] **24** `skills/architect/SKILL.md` — 写代码前先定类型、签名、模块形状，实现期间人保持在回路里。与本仓「先 spec 后 ticket」互补：它只定**代码形状**，不定需求。**2026-12-13 已移植为 [`cwl-ps-architect`](../../workflow/cwl-ps-architect/SKILL.md)**：阶段 B 改走 `cwl-codebase-design` 的 DESIGN-IT-TWICE，去 worktree、去 pstack 模型配置，原则引用改成内联规则
 - [ ] **25** `skills/interrogate/SKILL.md` — 拿 diff 让多个评审者从独立角度拆。是本仓 `cwl-code-review` 的对照物：那边两轴（标准 / spec），这边多模型独立视角。译文：[`translate/25-interrogate.md`](translate/25-interrogate.md)（含 `references/reviewer-prompt.md`）
 - [ ] **26** `skills/arena/SKILL.md` — 同一任务并行 N 个候选，选一个做底，把输家的强处移植进来。
-- [ ] **27** `skills/how/SKILL.md` — 解释子系统怎么工作：Overview / Key Concepts / How It Works / Where Things Live / Gotchas，复杂问题拆 2–4 个并行探索视角。译文：[`translate/27-how.md`](translate/27-how.md)。**2026-11-16 评估：暂不移植**——姿态与 `cwl-explore` 重叠，Critique 模式已被 `cwl-code-review` / `cwl-improve-codebase-architecture` 覆盖；若要移植，删 Critique、改 Claude Code 子智能体配置，只留 Explain
-- [ ] **28** `skills/why/SKILL.md` — 为什么长这样：运行时发现可用 MCP，并行查询版本控制、issue、文档、聊天、可观测、错误追踪、分析仓。译文：[`translate/28-why.md`](translate/28-why.md)。**2026-11-16 评估：暂不移植**——七类证据里六类依赖 MCP，本环境只有 git/gh 与本地文档；认识论（引用、置信度分层、缺口）可并进 `cwl-research`，不必单开技能
-- [ ] **29** `skills/figure-it-out/SKILL.md` — 没有现成 playbook 时的兜底：设计一份可审计的手册，跑假设回路，用 `show-me-your-work` 记决策。
+- [ ] **27** `skills/how/SKILL.md` — 解释子系统怎么工作：Overview / Key Concepts / How It Works / Where Things Live / Gotchas，复杂问题拆 2–4 个并行探索视角。译文：[`translate/27-how.md`](translate/27-how.md)。**2026-12-13 已移植为 [`cwl-ps-how`](../../workflow/cwl-ps-how/SKILL.md)**：保留 Critique 模式（与 `cwl-code-review` 的 diff 评审分工不同），子智能体改为 Claude Code 的 `Explore`，去掉 pstack 模型配置
+- [ ] **28** `skills/why/SKILL.md` — 为什么长这样：运行时发现可用 MCP，并行查询版本控制、issue、文档、聊天、可观测、错误追踪、分析仓。译文：[`translate/28-why.md`](translate/28-why.md)。**2026-12-13 已移植为 [`cwl-ps-why`](../../workflow/cwl-ps-why/SKILL.md)**：版本控制与本地文档两类总是调查，其余七类只在装了对应 MCP 时查；四份 `references/` 一并移植（认识论、调查者提示、综合者提示、来源查法）
+- [ ] **29** `skills/figure-it-out/SKILL.md` — 没有现成 playbook 时的兜底：设计一份可审计的手册，跑假设回路，用 `show-me-your-work` 记决策。译文：[`translate/29-figure-it-out.md`](translate/29-figure-it-out.md)
 - [ ] **30** `skills/show-me-your-work/SKILL.md` — 一行一个决策的 TSV 决策痕迹（what / why / evidence / result），可提交给评审者。译文：[`translate/30-show-me-your-work.md`](translate/30-show-me-your-work.md)
 - [ ] **31** `skills/tdd/SKILL.md` — 只在这一步的测试路径便宜且本地时用；路径不清、昂贵、集成重时跳过。**明确的「TDD 不是万能」立场。**
 - [ ] **32** `skills/reflect/SKILL.md` — 一段活干完，三个并行评审者读当前会话，把学到的落到某份既有技能的**具体改动**上。
-- [ ] **33** `skills/unslop/SKILL.md` — 去掉 AI 腔。本仓 `cwl-doc-writing` 的措辞部分主要取自这里。
+- [ ] **33** `skills/unslop/SKILL.md` — 去掉 AI 腔。本仓 `cwl-doc-writing` 的措辞部分主要取自这里。**2026-12-13 已移植为 [`cwl-ps-unslop`](../../workflow/cwl-ps-unslop/SKILL.md)**：31 条照原文编号，英文原词保留、括号里补中文对应，另加中文特有痕迹一节
 - [ ] **34** `skills/typescript-best-practices/SKILL.md` — 把 `type-system-discipline` 落到 TS 语法。
 - [ ] **35** `skills/automate-me/SKILL.md` — 从会话记录里挖出用户的真实工作方式，起草一份 `<名字>-mode` 技能。
 
