@@ -1,5 +1,5 @@
 ---
-name: cwl-statechart
+name: cwl-ps-statechart
 description: "检查一个「在状态之间移动」的系统的 TLA+ 模型——产品流程、协议、服务——并把它画成 Mermaid 状态图。报告给出到达每个违反规则的节点的最短路径。用于展示一个 bug 如何穿过一串状态。"
 disable-model-invocation: true
 ---

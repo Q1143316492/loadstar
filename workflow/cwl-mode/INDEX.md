@@ -48,11 +48,11 @@
 
 - `cwl-code-review`（模型）—— 对固定点起的改动做两轴评审（标准 / Spec），只报不改。
 - `cwl-debug-mode`（手打）—— 代码看着对、行为不对：提假设、插桩取证、定点修复、清场。
-- `cwl-statechart`（手打）—— 把穿过一串状态的系统画成状态图，给出到达违规节点的最短路径。
-- `cwl-create-verification-skill`（手打）—— 生成项目本地的验证手册（启动 / 体检 / 驱动 / 取证 / 清理）。
-- `cwl-maintain-verification-skill`（手打）—— 定期核对验证手册是否还对得上真实应用。
-- `cwl-create-formal-verification-skill`（手打）—— 找出承诺最重、测试最够不着的代码，用合适的工具验一条性质。
-- `cwl-maintain-formal-verification-skill`（手打）—— 代码变了之后把形式化验证拉回同步。
+- `cwl-ps-statechart`（手打）—— 把穿过一串状态的系统画成状态图，给出到达违规节点的最短路径。
+- `cwl-ps-create-verification-skill`（手打）—— 生成项目本地的验证手册（启动 / 体检 / 驱动 / 取证 / 清理）。
+- `cwl-ps-maintain-verification-skill`（手打）—— 定期核对验证手册是否还对得上真实应用。
+- `cwl-ps-create-formal-verification-skill`（手打）—— 找出承诺最重、测试最够不着的代码，用合适的工具验一条性质。
+- `cwl-ps-maintain-formal-verification-skill`（手打）—— 代码变了之后把形式化验证拉回同步。
 
 ## 7. 交付
 

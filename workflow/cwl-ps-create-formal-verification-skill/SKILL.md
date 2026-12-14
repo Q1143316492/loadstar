@@ -1,5 +1,5 @@
 ---
-name: cwl-create-formal-verification-skill
+name: cwl-ps-create-formal-verification-skill
 description: "在仓库里找出「承诺最重、测试最够不着」的那块代码，用合适的验证工具验一条性质，留下一个项目本地技能，让下一个 agent 拿它检查改动。"
 disable-model-invocation: true
 ---
@@ -80,4 +80,4 @@ disable-model-invocation: true
 - 怎么跑
 - 什么没覆盖
 
-找到了一个接近的第二个目标时，才建议它。要在一段时间之后把验证拉回同步，指向 [`cwl-maintain-formal-verification-skill`](../cwl-maintain-formal-verification-skill/SKILL.md)。
+找到了一个接近的第二个目标时，才建议它。要在一段时间之后把验证拉回同步，指向 [`cwl-ps-maintain-formal-verification-skill`](../cwl-ps-maintain-formal-verification-skill/SKILL.md)。

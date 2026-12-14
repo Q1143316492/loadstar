@@ -1,5 +1,5 @@
 ---
-name: cwl-create-verification-skill
+name: cwl-ps-create-verification-skill
 description: "生成一个项目本地验证技能，按用户的方式驱动应用——任何语言、框架、平台。当项目没有脚本化的办法证明 UI / CLI / 服务的行为时用它。"
 disable-model-invocation: true
 ---
@@ -43,4 +43,4 @@ disable-model-invocation: true
 
 ## 5. 交接保养循环
 
-把用户指向 [`cwl-maintain-verification-skill`](../cwl-maintain-verification-skill/SKILL.md)，用来在应用变化时保持地图诚实。用户问起时才建议频率。
+把用户指向 [`cwl-ps-maintain-verification-skill`](../cwl-ps-maintain-verification-skill/SKILL.md)，用来在应用变化时保持地图诚实。用户问起时才建议频率。

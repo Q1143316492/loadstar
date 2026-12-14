@@ -59,7 +59,7 @@ Preconditions:
 
 ## 引擎项目的第一个产出往往是诊断
 
-没有测试程序集的引擎项目，`cwl-create-verification-skill` 的第一次运行产出的是「你缺 harness」这个结论，不是一份驱动手册。
+没有测试程序集的引擎项目，`cwl-ps-create-verification-skill` 的第一次运行产出的是「你缺 harness」这个结论，不是一份驱动手册。
 
 **这个诊断本身就值钱。** 它把这个项目当前的状态说清楚了：没有任何程序化方式证明它真的能跑。
 

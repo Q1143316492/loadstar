@@ -1,5 +1,5 @@
 ---
-name: cwl-maintain-verification-skill
+name: cwl-ps-maintain-verification-skill
 description: "定期检查项目的验证手册是否还对得上真实应用：每个功能从源码覆盖一遍、实际驱动一遍，修掉漂移。"
 disable-model-invocation: true
 ---
@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 维护的单位是**功能**，不是每一句话：每个功能文件都要从源码覆盖一遍、再实际驱动一遍，但不必逐条重证。
 
-产物格式与证明标准见 [`../cwl-create-verification-skill/SKILL.md`](../cwl-create-verification-skill/SKILL.md) 与它同目录的 `references/feature-map-format.md`。
+产物格式与证明标准见 [`../cwl-ps-create-verification-skill/SKILL.md`](../cwl-ps-create-verification-skill/SKILL.md) 与它同目录的 `references/feature-map-format.md`。
 
 ## 编辑范围
 
@@ -20,7 +20,7 @@ disable-model-invocation: true
 
 ## 一次维护分五步
 
-**0. 定位目标。** 用户给了手册名就用它；没给时读 `docs/workflow/verify/`，只有一个就用那个，多个就问。一份都没有时停下来，指向 `cwl-create-verification-skill`，而不是凭空造一个。
+**0. 定位目标。** 用户给了手册名就用它；没给时读 `docs/workflow/verify/`，只有一个就用那个，多个就问。一份都没有时停下来，指向 `cwl-ps-create-verification-skill`，而不是凭空造一个。
 
 **1. 索引卫生。** 读 `README.md` 的功能索引，glob 同级文件。修掉缺失、多余、重复、指向不存在文件的条目。这一步很轻，不做清单生成。
 

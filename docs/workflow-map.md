@@ -20,11 +20,11 @@
 | `cwl-retro` | ✓ | 复盘会话：提的是环境改进（导航、检查、规范），不是代码意见 |
 | `cwl-correct` | ✓ | 移植上游 `correct`：把反复犯的错按架构 → 类型 → lint → 测试 → 文档的顺序修掉，每条新检查先在真实历史错误上失败一次；维护「规则 ↔ 执行者」表 |
 | `cwl-clean-code` | ✓ | 自写（取材上游 `no-comments` 与《Clean Code》）：实现完成后的整理。三类处理方式——直接删文本、MUST KILL 标出要改形状的、走开报告改行为的。第一条规则是注释（默认没有，五类外部约束放行）；其余按章节查表（重复、死代码、命名、函数形状、错误处理） |
-| `cwl-create-verification-skill` | ✓ | 移植上游同名技能，46 行五节，与原文逐节对齐。采访仓库五问 → 生成 `docs/workflow/verify/<名字>/SKILL.md`（Launch / Doctor / Drive / Evidence / Cleanup / Helpers 六节）→ 播种功能地图（README 索引 + 每功能一个文件，四个固定 H2）→ 交付前证明 → 交接保养循环。本地改动只有两处：删 Cursor 适配层、产物路径改到 `docs/workflow/verify/`。附带两份参考：功能地图范文、引擎类项目的驱动方式 |
-| `cwl-maintain-verification-skill` | ✓ | 移植上游同名技能：定位目标 → 索引卫生 → 源码普查 → 对账 → 实跑 → 分诊，给出 clean / changed / blocked。编辑范围限于 `docs/workflow/verify/<名字>/`，产品代码不动 |
-| `cwl-create-formal-verification-skill` | ✓ | 移植上游同名技能，六节：从代码里选目标（承诺 / 伤到用户 / 测试够不着，选最强的那个）→ 让问题选工具（TLA+ 只是模型检查那一格的默认）→ 什么算好（七条）→ 生成项目本地验证技能（四件可判断的事 + 覆盖记录 + sync commit）→ 交接前先证明它 → 交接。产物落 `docs/workflow/formal/<名字>/`，与驱动手册分开。本地没有 `statechart`，改为直接用 TLC 读结果 |
-| `cwl-maintain-formal-verification-skill` | ✓ | 移植上游同名技能：四种结局（in sync / updated / bug / blocked）、四类改动判定、从代码更新不从结果更新、重跑判定、更新 sync commit。核心命题是「旧描述上的通过最危险」 |
-| `cwl-statechart` | ✓ | 检查「在状态之间移动」的系统的 TLA+ 模型（产品流程、协议、服务），画成 Mermaid 状态图；报告给出到达每个违反规则节点的最短路径 |
+| `cwl-ps-create-verification-skill` | ✓ | 移植上游同名技能，46 行五节，与原文逐节对齐。采访仓库五问 → 生成 `docs/workflow/verify/<名字>/SKILL.md`（Launch / Doctor / Drive / Evidence / Cleanup / Helpers 六节）→ 播种功能地图（README 索引 + 每功能一个文件，四个固定 H2）→ 交付前证明 → 交接保养循环。本地改动只有两处：删 Cursor 适配层、产物路径改到 `docs/workflow/verify/`。附带两份参考：功能地图范文、引擎类项目的驱动方式 |
+| `cwl-ps-maintain-verification-skill` | ✓ | 移植上游同名技能：定位目标 → 索引卫生 → 源码普查 → 对账 → 实跑 → 分诊，给出 clean / changed / blocked。编辑范围限于 `docs/workflow/verify/<名字>/`，产品代码不动 |
+| `cwl-ps-create-formal-verification-skill` | ✓ | 移植上游同名技能，六节：从代码里选目标（承诺 / 伤到用户 / 测试够不着，选最强的那个）→ 让问题选工具（TLA+ 只是模型检查那一格的默认）→ 什么算好（七条）→ 生成项目本地验证技能（四件可判断的事 + 覆盖记录 + sync commit）→ 交接前先证明它 → 交接。产物落 `docs/workflow/formal/<名字>/`，与驱动手册分开。本地没有 `statechart`，改为直接用 TLC 读结果 |
+| `cwl-ps-maintain-formal-verification-skill` | ✓ | 移植上游同名技能：四种结局（in sync / updated / bug / blocked）、四类改动判定、从代码更新不从结果更新、重跑判定、更新 sync commit。核心命题是「旧描述上的通过最危险」 |
+| `cwl-ps-statechart` | ✓ | 检查「在状态之间移动」的系统的 TLA+ 模型（产品流程、协议、服务），画成 Mermaid 状态图；报告给出到达每个违反规则节点的最短路径 |
 | `implement-spec` | ❌ | 整份 spec 并行实现（每票一个 worktree）——游戏项目禁用 worktree，核心机制不可用，不移植 |
 
 ## 匝道：先产生工作，再并入主干

@@ -1,5 +1,5 @@
 ---
-name: cwl-maintain-formal-verification-skill
+name: cwl-ps-maintain-formal-verification-skill
 description: "代码变了之后，把项目的形式化验证拉回同步：找到碰过被验代码的提交，更新模型或性质让它描述现在的代码，重跑，并判断每次失败是验证漂移还是代码 bug。"
 disable-model-invocation: true
 ---
@@ -35,7 +35,7 @@ disable-model-invocation: true
 
 每项检查收集五样东西：**性质、它覆盖的代码、边界与假设、运行命令、上次确认它描述代码的那个 commit**。
 
-一份都没有时停下来，指向 [`cwl-create-formal-verification-skill`](../cwl-create-formal-verification-skill/SKILL.md)。技能没记同步 commit 时，用最后一个改过验证文件的 commit，并说明你用了它。
+一份都没有时停下来，指向 [`cwl-ps-create-formal-verification-skill`](../cwl-ps-create-formal-verification-skill/SKILL.md)。技能没记同步 commit 时，用最后一个改过验证文件的 commit，并说明你用了它。
 
 **2. 原样跑一次。** 改任何东西之前，每项检查跑一遍，记下结果。
 
