@@ -95,7 +95,7 @@ workflow/
 - **Minimize Reader Load**（`principle-minimize-reader-load`）。评审或调整难以追踪的代码。数一数层数和隐藏状态，压掉只有一个调用者的包装，收窄可变作用域。
 - **Outcome-Oriented Execution**（`principle-outcome-oriented-execution`）。有明确阶段边界的计划式重写与迁移。收敛到目标架构，不要保留用完即弃的兼容状态。
 - **Experience First**（`principle-experience-first`）。产品、UX 或功能范围的取舍。选用户用得舒服，而非实现省事。
-- **Exhaust the Design Space**（`principle-exhaust-the-design-space`）。没有先例的新颖交互或架构决定。先做 2 到 3 个彼此竞争的原型，比较过再定。
+- **Exhaust the Design Space**（`cwl-ps-exhaust-the-design-space`）。没有先例的新颖交互或架构决定。先做 2 到 3 个彼此竞争的原型，比较过再定。
 - **Build the Lever**（`principle-build-the-lever`）。任何有一定分量的工作。做出能完成或证明这件事的工具（codemod、脚本、生成器），而不是手工做；工具是评审者会重跑的交付物。
 
 **架构**
@@ -121,7 +121,7 @@ workflow/
 
 - **Encode Lessons in Structure**（`principle-encode-lessons-in-structure`）。发现自己把同一条指令写第二遍。把它编码成 lint、元数据标记、运行时检查或脚本，而不是更多文字。
 
-（叶子技能多半还没移植：目前只有 `cwl-ps-never-block` 有对应技能。其余条目当规则读，不要去找同名技能。）
+（叶子技能多半还没移植：目前只有 `cwl-ps-never-block`、`cwl-ps-exhaust-the-design-space` 有对应技能。其余条目当规则读，不要去找同名技能。）
 
 ## 自主
 

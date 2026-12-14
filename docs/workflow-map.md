@@ -54,6 +54,7 @@
 | `grill-me` | ❌ | 没有仓库场合的 `cwl-grilling`（3 行路由） |
 | `cwl-wait-what` | ✓ | 「没跟上」：把上一条重讲一遍——先给结论，再用短句补上没说出的前提，术语用回词汇表（上游 `wait-what`，2026-10-16 从 ❌ 改判移植） |
 | `cwl-ps-never-block` | ✓ | 移植 pstack `principle-never-block-on-the-human`：可逆的活直接做、把结果摆出来让人事后纠正；确认只留给不可逆的动作 |
+| `cwl-ps-exhaust-the-design-space` | ✓ | 移植 pstack `principle-exhaust-the-design-space`：没有先例的新交互或架构决定，先做 2–3 个彼此竞争的原型或草图，比较过再定 |
 | `to-questionnaire` | ⏳ | 把「我答不了、得问别人」变成一份问卷 |
 | `ask-matt` | ❌ | 路由器：按你的处境推荐用哪个技能（与本文地图重复，不搬） |
 | `wizard` | ⏳ | 生成 bash 向导，陪人一步步做只有人能做的操作 |
