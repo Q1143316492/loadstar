@@ -53,7 +53,6 @@
 | [`cwl-improve-codebase-architecture`](workflow/cwl-improve-codebase-architecture/SKILL.md) | 扫描「加深机会」→ 生成 HTML 报告 → 选中后进盘问回路 | 手打 |
 | [`cwl-docs-audit`](workflow/cwl-docs-audit/SKILL.md) | 审计文档：跑机械检查（死链、缺失路径、陈旧差）→ 按模式核对语义漂移 → 按主题分组出临时报告；只读，可审单稿 | 手打 |
 | [`cwl-docs-revise`](workflow/cwl-docs-revise/SKILL.md) | 按报告修订文档：事实直接改并给 diff，结构先提案，删除单独确认；按内容命名落位、维护 `INDEX.md` | 手打 |
-| [`cwl-code-tour`](workflow/cwl-code-tour/SKILL.md) | 按模块逐站读一个陌生代码库：给出每个模块的接口，说明这几行承诺背后撑着多少行为 | 手打 |
 | [`cwl-prototype`](workflow/cwl-prototype/SKILL.md) | 一次性原型回答设计问题（逻辑 / 状态模型，或 UI 该长什么样） | 模型可触发 |
 | [`cwl-handoff`](workflow/cwl-handoff/SKILL.md) | 把会话压成交接文档（写系统临时目录），供下个会话拾起 | 手打 |
 | [`cwl-teach`](workflow/cwl-teach/SKILL.md) | 多会话教学：把当前目录当有状态的教学工作区，一节课一个 HTML | 手打 |
