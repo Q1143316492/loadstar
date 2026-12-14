@@ -4,7 +4,7 @@
 
 状态：**✓ 已实现**（全部见下表，中译 + 本地化完成，可用）· **⏳ 暂缓**（2 个，条件到了再搬）· **❌ 不做**（3 个，已判定不移植；判据见 [`porting-status.md`](porting-status.md)）。
 
-按处境找技能，见 [`workflow/cwl-mode/SKILL.md`](../workflow/cwl-mode/SKILL.md) 的「技能索引」；全量清单与文件布局见 [`workflow/cwl-mode/INDEX.md`](../workflow/cwl-mode/INDEX.md)。这里按技能列它的去向。
+按处境找技能，见 [`workflow/cwl-mode/INDEX.md`](../workflow/cwl-mode/INDEX.md)；这里按技能列它的去向。
 
 ## 主干：idea → ship
 
@@ -48,13 +48,19 @@
 
 | 技能 | 状态 | 做什么 |
 |---|---|---|
-| `cwl-prototype` | ✓ | 一次性原型回答设计问题（逻辑 / 状态模型，或 UI 该长什么样） |
+| `cwl-prototype` | ✓ | 一次性原型回答一个问题：给人挑的逻辑 / 状态模型（LOGIC）、UI 变体（UI）两个分支 |
+| `cwl-ps-architect` | ✓ | 移植 pstack `architect`：写代码前先定形状（Grounded → Sketch → Agree → Implement → Scrap），阶段 B 按 DESIGN-IT-TWICE 自己写 2–3 个候选草图比较取底，按草图填实现 |
+| `cwl-ps-unslop` | ✓ | 移植 pstack `unslop`：31 条 AI 腔模式（英文原词加中文对应），另补一节中文特有的高频痕迹；任何给 agent 或人读的文字都适用 |
 | `cwl-handoff` | ✓ | 把会话压成交接文档（写系统临时目录），供下个会话拾起；也作 `cwl-prototype` 的出入桥 |
 | `cwl-teach` | ✓ | 多会话教学：当前目录即教学工作区（`MISSION.md` / `lessons/*.html` / `learning-records/` / `assets/`），一节课一个 HTML；不在工作项目里跑，另开目录（上游 `teach`，2026-10-19 从 ❌ 改判移植） |
+| `cwl-ps-how` | ✓ | 移植 pstack `how`：回答「X 是怎么工作的」，产出概览 / 关键概念 / 流程 / 东西在哪 / 坑的说明；复杂问题拆 2–4 个并行探索子智能体；Critique 模式另起批评者，按评分表找架构问题 |
+| `cwl-ps-why` | ✓ | 移植 pstack `why`：回答「X 为什么长这样」，按来源并行派调查者（版本控制与本地文档总是可用，其余按已装 MCP），综合成按 Direct / Supported / Inferred / Speculative / Unknown 分层、逐条带出处的解读；事故与复盘作横切角度 |
 | `grill-me` | ❌ | 没有仓库场合的 `cwl-grilling`（3 行路由） |
 | `cwl-wait-what` | ✓ | 「没跟上」：把上一条重讲一遍——先给结论，再用短句补上没说出的前提，术语用回词汇表（上游 `wait-what`，2026-10-16 从 ❌ 改判移植） |
 | `cwl-ps-never-block` | ✓ | 移植 pstack `principle-never-block-on-the-human`：可逆的活直接做、把结果摆出来让人事后纠正；确认只留给不可逆的动作 |
 | `cwl-ps-exhaust-the-design-space` | ✓ | 移植 pstack `principle-exhaust-the-design-space`：没有先例的新交互或架构决定，先做 2–3 个彼此竞争的原型或草图，比较过再定 |
+| `cwl-playbooks/` | ✓ | 不是技能，是被技能引用的阶段文档，共 16 份：调查、探针、work-lite、feature、bug-fix、perf、两种取证、重构、视觉一致、写技能、eval、接手、暂停、多阶段计划、开 PR。由 `cwl-sync` 随其余 `cwl-*` 一起安装 |
+| `cwl-mode` | ✓ | 干活的规矩，骨架移植 pstack `poteto-mode`：硬规矩、原则索引、自主、子智能体、回复与注释写法，外加 playbook 选择。按处境与环节排的全量清单在 `cwl-mode/INDEX.md`，含阶段之间换窗口与「什么都不用」 |
 | `to-questionnaire` | ⏳ | 把「我答不了、得问别人」变成一份问卷 |
 | `ask-matt` | ❌ | 路由器：按你的处境推荐用哪个技能（与本文地图重复，不搬） |
 | `wizard` | ⏳ | 生成 bash 向导，陪人一步步做只有人能做的操作 |
@@ -63,7 +69,7 @@
 
 | 技能 | 状态 | 做什么 |
 |---|---|---|
-| `cwl-grilling` | ✓ | 设计树盘问（`cwl-grill-with-docs`、`cwl-improve-codebase-architecture` 都引它） |
+| `cwl-grilling` | ✓ | 设计树盘问，只在用户发起或被 `cwl-grill-with-docs` / `cwl-improve-codebase-architecture` 调用时用 |
 | `cwl-domain-modeling` | ✓ | 领域词汇表（`docs/workflow/GLOSSARY.md`）与 ADR 的建立、打磨 |
 | `cwl-codebase-design` | ✓ | 深模块词汇：模块 / 接口 / 深度 / 接缝 / 适配器 / 杠杆 / 局部性（含 DEEPENING、DESIGN-IT-TWICE） |
 | `cwl-tdd` | ✓ | 红 → 绿循环的参照：好测试、接缝、反模式（含 tests、mocking） |
@@ -73,7 +79,7 @@
 
 | 技能 | 状态 | 做什么 |
 |---|---|---|
-| `cwl-direct` | ✓ | 范围明确的任务：先读项目约定，然后直接动手，一次做成正式可用的实现；短板收尾点名，范围变大就升级回主流程 |
+| `cwl-direct` | ✓ | 范围明确的任务：先读项目约定，然后直接动手，一次做成正式可用的实现；短板收尾点名，范围变大就升级回主流程。逐步由 `cwl-playbooks/work-lite.md` 承接 |
 | `cwl-docs-write` | ✓ | 写文档的规范：先按七种模式定骨架（`DOC-MODES.md`），再按「是什么 / 核心概念 / 一次经过 / 东西在哪」讲清系统，最后查结构、措辞、出处；逐句措辞在 `PROSE.md`（据 pstack `unslop` 与 OpenSpec `writing.md` 合并）。审计与修订按指针读 |
 | `cwl-show-me` | ✓ | 用图、代码形状草图把当前话题画出来；HTML 视觉件从 `TEMPLATE.html` 起步（上游原文，已译；模板为自加，风格对齐架构巡检报告） |
 | `cwl-sync` | ✓ | 从远端技能库拉最新版本，平铺覆盖到项目级 / 用户级技能目录；旧的 `cwl-*` 先删后换，其他技能不动 |

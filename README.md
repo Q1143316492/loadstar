@@ -2,13 +2,13 @@
 
 自己的 AI 编码工作流技能库：覆盖「想法 → 计划 → 实现 → 评审 → 交付」，以及盘问、调试、调研、教学等旁路。
 
-装上之后手打 `/cwl-mode`：说你的处境，它指到该用的技能，再按 cwl 的方式把活干完。每个技能做什么、文件怎么摆，见 [`workflow/cwl-mode/INDEX.md`](workflow/cwl-mode/INDEX.md)。
+装上之后手打 `/cwl-mode` 按它的方式干活。用哪个技能按处境查 [`workflow/cwl-mode/INDEX.md`](workflow/cwl-mode/INDEX.md)。
 
 ## 来自哪里
 
 - **主体**：[mattpocock/skills](https://github.com/mattpocock/skills)（`@ 49dd158`，原样导入基线见提交 `010369f`），之后做了中译与本地化——去掉 tracker 依赖，规划产物写本地 `docs/workflow/specs/`。
 - **外来技能**：`cwl-show-me` 来自 [humanlayer/skills](https://github.com/humanlayer/skills)（已译，并另配 HTML 模板；`cwl-pr` 的 Summary 视觉菜单亦取自该技能）。
-- **自写**：`cwl-debug-mode`、`cwl-direct`、`cwl-docs-write`（据 pstack `unslop` 与 OpenSpec `writing.md` 合并）。
+- **自写**：`cwl-mode`（入口，骨架移植 pstack `poteto-mode`）、`cwl-debug-mode`、`cwl-direct`、`cwl-docs-write`（据 pstack `unslop` 与 OpenSpec `writing.md` 合并）。
 - **参考存档**：[`reference/`](reference/) 存着四套上游库的只读快照（mattpocock / openspec / superpowers / poteto-plugins，版本 pin 见其 [`README.md`](reference/README.md)），供取材用。poteto 那份已裁剪，只留 41 篇与通用工作流相关的技能。
 
 桌宠项目已整体拆到独立仓库 `lodestar-pet`，包括操作说明；本仓库不再包含桌宠代码或技能，克隆本仓库不再需要 `--recursive`。
@@ -23,7 +23,7 @@
 
 不想重复同步、想跟着本仓库实时更新时，用符号链接或目录联接代替复制（Windows 目录联接的注意事项见 [`docs/upstream-mirror.md`](docs/upstream-mirror.md)）。
 
-装完手打 `/cwl-mode` 验证：它能按你的处境指到一个具体技能。
+装完手打 `/cwl-mode` 验证：它能按处境把活接到一个具体技能上。
 
 ## 技能
 
@@ -31,10 +31,11 @@
 
 | 技能 | 是什么 | 怎么调 |
 |---|---|---|
-| [`cwl-mode`](workflow/cwl-mode/SKILL.md) | 工作流入口与干活方式：按环节指到该用的技能，另含阶段之间换不换窗口、原则索引、自主边界、子智能体、回复与注释写法；全量清单在 [INDEX.md](workflow/cwl-mode/INDEX.md) | 手打 |
-| [`cwl-direct`](workflow/cwl-direct/SKILL.md) | 范围明确的任务：读项目约定 → 写一份一次性清单（要做 / 验收）→ 直接做成正式实现；不需要盘问与计划 | 手打 |
+| [`cwl-mode`](workflow/cwl-mode/SKILL.md) | 干活的规矩：硬规矩、原则、playbook 选择、自主边界、子智能体、回复与注释写法；按处境查哪个技能见 [INDEX.md](workflow/cwl-mode/INDEX.md) | 手打 |
+| [`cwl-direct`](workflow/cwl-direct/SKILL.md) | 范围明确的任务：读项目约定 → 写一份一次性清单（要做 / 验收）→ 直接做成正式实现；不需要盘问与计划。逐步由 `cwl-playbooks/work-lite.md` 承接 | 手打 |
 | [`cwl-ps-never-block`](workflow/cwl-ps-never-block/SKILL.md) | 可逆的活直接做，把结果摆出来让人事后纠正；确认只留给不可逆的动作（移植 pstack `principle-never-block-on-the-human`） | 模型可触发 |
 | [`cwl-ps-exhaust-the-design-space`](workflow/cwl-ps-exhaust-the-design-space/SKILL.md) | 没有先例的新交互或架构决定：先做 2–3 个彼此竞争的原型或草图，比较过再定（移植 pstack `principle-exhaust-the-design-space`） | 模型可触发 |
+| [`cwl-playbooks/`](workflow/cwl-playbooks/README.md) | 被技能引用的分阶段文档，不是技能：调查、探针、work-lite、feature、bug-fix、perf、取证、重构、视觉一致、写技能、eval、接手、暂停、多阶段计划、开 PR，共 16 份 | 指针抵达 |
 | [`cwl-grill-with-docs`](workflow/cwl-grill-with-docs/SKILL.md) | 盘问澄清想法；边盘边产出词汇表与 ADR | 手打 |
 | [`cwl-to-plan`](workflow/cwl-to-plan/SKILL.md) | 把对话综合成 spec + 曳光弹 ticket，写入 `docs/workflow/specs/<slug>/` | 手打 |
 | [`cwl-implement`](workflow/cwl-implement/SKILL.md) | 按 ticket/spec 实现（调 `cwl-tdd`）；收尾调 `cwl-code-review`；不自动提交 | 手打 |
@@ -55,12 +56,16 @@
 | [`cwl-improve-codebase-architecture`](workflow/cwl-improve-codebase-architecture/SKILL.md) | 扫描「加深机会」→ 生成 HTML 报告 → 选中后进盘问回路 | 手打 |
 | [`cwl-docs-audit`](workflow/cwl-docs-audit/SKILL.md) | 审计文档：跑机械检查（死链、缺失路径、陈旧差）→ 按模式核对语义漂移 → 按主题分组出临时报告；只读，可审单稿 | 手打 |
 | [`cwl-docs-revise`](workflow/cwl-docs-revise/SKILL.md) | 按报告修订文档：事实直接改并给 diff，结构先提案，删除单独确认；按内容命名落位、维护 `INDEX.md` | 手打 |
-| [`cwl-prototype`](workflow/cwl-prototype/SKILL.md) | 一次性原型回答设计问题（逻辑 / 状态模型，或 UI 该长什么样） | 模型可触发 |
+| [`cwl-ps-how`](workflow/cwl-ps-how/SKILL.md) | 解释一个子系统怎么工作（概览 / 关键概念 / 流程 / 东西在哪 / 坑）；复杂问题拆并行探索子智能体，另含架构批评模式 | 模型可触发 |
+| [`cwl-ps-why`](workflow/cwl-ps-why/SKILL.md) | 回答「为什么长这样」：按来源并行派调查者（版本控制、PR、工单、本地 spec 与 ADR），综合成按置信度分层、逐条带出处的解读（移植 pstack `why`） | 模型可触发 |
+| [`cwl-prototype`](workflow/cwl-prototype/SKILL.md) | 一次性原型回答一个问题：给用户挑的逻辑 / UI 版本 | 模型可触发 |
+| [`cwl-ps-architect`](workflow/cwl-ps-architect/SKILL.md) | 写代码前先定形状：勾类型、签名、模块边界，写出几个候选草图比较后选一个做底，按草图填实现；实现证明草图错了就推倒（移植 pstack `architect`） | 模型可触发 |
+| [`cwl-ps-unslop`](workflow/cwl-ps-unslop/SKILL.md) | 去掉文字里的 AI 腔：31 条模式加中文特有的高频痕迹，换成具体的动作、事实或数字（移植 pstack `unslop`） | 模型可触发 |
 | [`cwl-handoff`](workflow/cwl-handoff/SKILL.md) | 把会话压成交接文档（写系统临时目录），供下个会话拾起 | 手打 |
 | [`cwl-teach`](workflow/cwl-teach/SKILL.md) | 多会话教学：把当前目录当有状态的教学工作区，一节课一个 HTML | 手打 |
 | [`cwl-wait-what`](workflow/cwl-wait-what/SKILL.md) | 上一条没跟上：重讲一遍——先给结论，再补上没说出的前提 | 手打 |
 | [`cwl-what-are-you-even-doing`](workflow/cwl-what-are-you-even-doing/SKILL.md) | 用户质疑时停下来：用户的目标、为什么被反复纠正、下一阶段做什么，等你确认再动手 | 手打 |
-| [`cwl-grilling`](workflow/cwl-grilling/SKILL.md) | 设计树盘问（被 `cwl-grill-with-docs` 等调用） | 模型可触发 |
+| [`cwl-grilling`](workflow/cwl-grilling/SKILL.md) | 用户发起的盘问：设计树逐轮追问到问透（被 `cwl-grill-with-docs` 调用，也可直接用） | 模型可触发 |
 | [`cwl-domain-modeling`](workflow/cwl-domain-modeling/SKILL.md) | 建立、打磨领域词汇表（`docs/workflow/GLOSSARY.md`）与 ADR | 模型可触发 |
 | [`cwl-tdd`](workflow/cwl-tdd/SKILL.md) | 红 → 绿循环的参照：好测试、接缝、反模式 | 模型可触发 |
 | [`cwl-codebase-design`](workflow/cwl-codebase-design/SKILL.md) | 深模块词汇：模块 / 接口 / 深度 / 接缝 / 适配器 / 杠杆 / 局部性 | 模型可触发 |
