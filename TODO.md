@@ -50,5 +50,5 @@
 
 ### 还没做的
 
-- 决策痕迹 / 审计日志（`cwl-ps-show-me-your-work`、`autonomous-run` playbook，已归档到 `archive/`）：我们以后考虑这个事情。
+- 决策痕迹 / 审计日志（`cwl-ps-show-me-your-work`、`autonomous-run` playbook、`cwl-ps-figure-it-out`，已归档到 `archive/`）：我们以后考虑这个事情。
 

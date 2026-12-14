@@ -28,3 +28,4 @@ git mv archive/cwl-<名字> workflow/cwl-<名字>
 | `cwl-explore` | 2026-11-16 | 使用频率低；「只想聊清楚」的场合多半直接对话就够，需要产物时用 `cwl-grill-with-docs` / `cwl-to-plan`。先留着原文，观察一段时间 |
 | `cwl-ps-show-me-your-work` | 2026-12-15 | 决策痕迹 / 审计日志：工作流本身不打日志，依赖 Cursor 会话记录与跨模型评审；以后考虑 |
 | `cwl-playbooks/autonomous-run.md` | 2026-12-15 | 同一主题的轻量决策日志；随 `cwl-ps-show-me-your-work` 一起归档，以后考虑 |
+| `cwl-ps-figure-it-out` | 2026-12-15 | 决策痕迹 / 审计日志：阶段 D 的 TSV 痕迹还没定；里面引用的 `poteto-mode`、`arena` 与旧版 architect 也未适配 |
