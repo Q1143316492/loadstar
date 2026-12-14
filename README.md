@@ -33,6 +33,7 @@
 |---|---|---|
 | [`cwl-mode`](workflow/cwl-mode/SKILL.md) | 工作流入口与干活方式：按环节指到该用的技能，另含阶段之间换不换窗口、原则索引、自主边界、子智能体、回复与注释写法；全量清单在 [INDEX.md](workflow/cwl-mode/INDEX.md) | 手打 |
 | [`cwl-direct`](workflow/cwl-direct/SKILL.md) | 范围明确的任务：读项目约定 → 写一份一次性清单（要做 / 验收）→ 直接做成正式实现；不需要盘问与计划 | 手打 |
+| [`cwl-ps-never-block`](workflow/cwl-ps-never-block/SKILL.md) | 可逆的活直接做，把结果摆出来让人事后纠正；确认只留给不可逆的动作（移植 pstack `principle-never-block-on-the-human`） | 模型可触发 |
 | [`cwl-grill-with-docs`](workflow/cwl-grill-with-docs/SKILL.md) | 盘问澄清想法；边盘边产出词汇表与 ADR | 手打 |
 | [`cwl-to-plan`](workflow/cwl-to-plan/SKILL.md) | 把对话综合成 spec + 曳光弹 ticket，写入 `docs/workflow/specs/<slug>/` | 手打 |
 | [`cwl-implement`](workflow/cwl-implement/SKILL.md) | 按 ticket/spec 实现（调 `cwl-tdd`）；收尾调 `cwl-code-review`；不自动提交 | 手打 |

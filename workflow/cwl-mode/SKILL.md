@@ -115,13 +115,13 @@ workflow/
 **委派**
 
 - **Guard the Context Window**（`principle-guard-the-context-window`）。上下文快满了：大输出、长文件、重复读取、扇出式规划。大批量交给子智能体，主线程只留摘要。
-- **Never Block on the Human**（`cwl-never-block`）。在可逆的工作上想说「要不要做 X？」的时候。直接做，把结果摆出来，让人事后纠正。
+- **Never Block on the Human**（`cwl-ps-never-block`）。在可逆的工作上想说「要不要做 X？」的时候。直接做，把结果摆出来，让人事后纠正。
 
 **元**
 
 - **Encode Lessons in Structure**（`principle-encode-lessons-in-structure`）。发现自己把同一条指令写第二遍。把它编码成 lint、元数据标记、运行时检查或脚本，而不是更多文字。
 
-（叶子技能多半还没移植：目前只有 `cwl-never-block` 有对应技能。其余条目当规则读，不要去找同名技能。）
+（叶子技能多半还没移植：目前只有 `cwl-ps-never-block` 有对应技能。其余条目当规则读，不要去找同名技能。）
 
 ## 自主
 
