@@ -41,8 +41,6 @@
 | 技能 | 状态 | 做什么 |
 |---|---|---|
 | `cwl-improve-codebase-architecture` | ✓ | 扫描「加深机会」→ 生成 HTML 报告（写系统临时目录，不进仓）→ 选中后进盘问回路；候选可并入 `cwl-grill-with-docs` |
-| `cwl-docs-audit` | ✓ | 自写：文档审计。对给定子目录跑 `check_docs.py`（P0 死链与结构、P1 陈旧差只警告、P2 路径只记录），再按 `DOC-MODES.md` 核对语义漂移，按主题分组出临时报告；只读。另含单篇审（全新上下文子智能体按 `REVIEWER.md` 逐节报） |
-| `cwl-docs-revise` | ✓ | 自写：文档修订。定文档根（向上找 `INDEX.md`）→ 事实直接改并给 diff、结构先提案、删除单独确认 → 按内容命名落位、维护 `INDEX.md`、建 `archive/` 与 `deprecated/` 的说明 |
 
 ## 旁路与随用
 
@@ -80,7 +78,6 @@
 | 技能 | 状态 | 做什么 |
 |---|---|---|
 | `cwl-direct` | ✓ | 范围明确的任务：先读项目约定，然后直接动手，一次做成正式可用的实现；短板收尾点名，范围变大就升级回主流程。逐步由 `cwl-playbooks/work-lite.md` 承接 |
-| `cwl-docs-write` | ✓ | 写文档的规范：先按七种模式定骨架（`DOC-MODES.md`），再按「是什么 / 核心概念 / 一次经过 / 东西在哪」讲清系统，最后查结构、措辞、出处；逐句措辞在 `PROSE.md`（据 pstack `unslop` 与 OpenSpec `writing.md` 合并）。审计与修订按指针读 |
 | `cwl-show-me` | ✓ | 用图、代码形状草图把当前话题画出来；HTML 视觉件从 `TEMPLATE.html` 起步（上游原文，已译；模板为自加，风格对齐架构巡检报告） |
 | `cwl-sync` | ✓ | 从远端技能库拉最新版本，平铺覆盖到项目级 / 用户级技能目录；旧的 `cwl-*` 先删后换，其他技能不动 |
 

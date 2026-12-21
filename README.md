@@ -8,7 +8,7 @@
 
 - **主体**：[mattpocock/skills](https://github.com/mattpocock/skills)（`@ 49dd158`，原样导入基线见提交 `010369f`），之后做了中译与本地化——去掉 tracker 依赖，规划产物写本地 `docs/workflow/specs/`。
 - **外来技能**：`cwl-show-me` 来自 [humanlayer/skills](https://github.com/humanlayer/skills)（已译，并另配 HTML 模板；`cwl-pr` 的 Summary 视觉菜单亦取自该技能）。
-- **自写**：`cwl-mode`（入口，骨架移植 pstack `poteto-mode`）、`cwl-debug-mode`、`cwl-direct`、`cwl-docs-write`（据 pstack `unslop` 与 OpenSpec `writing.md` 合并）。
+- **自写**：`cwl-mode`（入口，骨架移植 pstack `poteto-mode`）、`cwl-debug-mode`、`cwl-direct`。
 - **参考存档**：[`reference/`](reference/) 存着四套上游库的只读快照（mattpocock / openspec / superpowers / poteto-plugins，版本 pin 见其 [`README.md`](reference/README.md)），供取材用。poteto 那份已裁剪，只留 41 篇与通用工作流相关的技能。
 
 桌宠项目已整体拆到独立仓库 `lodestar-pet`，包括操作说明；本仓库不再包含桌宠代码或技能，克隆本仓库不再需要 `--recursive`。
@@ -54,8 +54,6 @@
 | [`cwl-debug-mode`](workflow/cwl-debug-mode/SKILL.md) | 调试模式：提假设 → 用项目日志插桩 → 复现取证 → 定点修复 → 清场 | 手打 |
 | [`cwl-research`](workflow/cwl-research/SKILL.md) | 后台查一手来源（文档、源码），写一份带引用的 Markdown 笔记 | 模型可触发 |
 | [`cwl-improve-codebase-architecture`](workflow/cwl-improve-codebase-architecture/SKILL.md) | 扫描「加深机会」→ 生成 HTML 报告 → 选中后进盘问回路 | 手打 |
-| [`cwl-docs-audit`](workflow/cwl-docs-audit/SKILL.md) | 审计文档：跑机械检查（死链、缺失路径、陈旧差）→ 按模式核对语义漂移 → 按主题分组出临时报告；只读，可审单稿 | 手打 |
-| [`cwl-docs-revise`](workflow/cwl-docs-revise/SKILL.md) | 按报告修订文档：事实直接改并给 diff，结构先提案，删除单独确认；按内容命名落位、维护 `INDEX.md` | 手打 |
 | [`cwl-ps-how`](workflow/cwl-ps-how/SKILL.md) | 解释一个子系统怎么工作（概览 / 关键概念 / 流程 / 东西在哪 / 坑）；复杂问题拆并行探索子智能体，另含架构批评模式 | 模型可触发 |
 | [`cwl-ps-why`](workflow/cwl-ps-why/SKILL.md) | 回答「为什么长这样」：按来源并行派调查者（版本控制、PR、工单、本地 spec 与 ADR），综合成按置信度分层、逐条带出处的解读（移植 pstack `why`） | 模型可触发 |
 | [`cwl-prototype`](workflow/cwl-prototype/SKILL.md) | 一次性原型回答一个问题：给用户挑的逻辑 / UI 版本 | 模型可触发 |
@@ -71,7 +69,6 @@
 | [`cwl-codebase-design`](workflow/cwl-codebase-design/SKILL.md) | 深模块词汇：模块 / 接口 / 深度 / 接缝 / 适配器 / 杠杆 / 局部性 | 模型可触发 |
 | [`cwl-writing-for-agents`](workflow/cwl-writing-for-agents/SKILL.md) | 给 agent 写文档（技能、`AGENTS.md`）的参考 | 模型可触发 |
 | [`cwl-show-me`](workflow/cwl-show-me/SKILL.md) | 用图与代码形状草图把当前话题画出来 | 手打 |
-| [`cwl-docs-write`](workflow/cwl-docs-write/SKILL.md) | 写文档前先读：先按模式定骨架（见 `DOC-MODES.md`），再让结构扫得到答案、措辞去掉空话 | 手打 |
 | [`cwl-sync`](workflow/cwl-sync/SKILL.md) | 从远端技能库拉最新版本，平铺覆盖到项目级 / 用户级技能目录（先删后换） | 手打 |
 
 维护者材料（设计笔记、尝试记录、上游译文、移植台账）都在 [`docs/`](docs/)。暂不使用、但还没定要不要删的技能退役到 [`archive/`](archive/)，不参与同步。
